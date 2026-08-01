@@ -1,0 +1,710 @@
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="fade-in">
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mb-6">
+<div class="card text-center">
+<i class="fa-solid fa-fire text-3xl mb-2" style="color:#f59e0b"></i>
+<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Trending Found</h3>
+<p class="text-2xl md:text-3xl font-tech font-black" style="color:#f59e0b" id="statTrending">0</p>
+</div>
+<div class="card text-center">
+<i class="fa-solid fa-wand-magic-sparkles text-3xl mb-2" style="color:#a855f7"></i>
+<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Recreated</h3>
+<p class="text-2xl md:text-3xl font-tech font-black" style="color:#a855f7" id="statRecreated">0</p>
+</div>
+<div class="card text-center">
+<i class="fa-solid fa-feather-pointed text-3xl mb-2" style="color:#ec4899"></i>
+<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Original Made</h3>
+<p class="text-2xl md:text-3xl font-tech font-black" style="color:#ec4899" id="statOriginal">0</p>
+</div>
+<div class="card text-center">
+<i class="fa-solid fa-paper-plane text-3xl mb-2" style="color:#10b981"></i>
+<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Posted</h3>
+<p class="text-2xl md:text-3xl font-tech font-black" style="color:#10b981" id="statPosted">0</p>
+</div>
+<div class="card text-center">
+<i class="fa-solid fa-clock text-3xl mb-2" style="color:#06b6d4"></i>
+<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Time Saved</h3>
+<p class="text-2xl md:text-3xl font-tech font-black" style="color:#06b6d4" id="statTime">0h</p>
+</div>
+</div>
+
+<div class="card mb-4">
+<h3 class="font-tech font-black text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-bolt mr-2"></i> 5 AI FEATURES</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+<div class="tool-card" onclick="switchTab('trending',document.querySelector('[onclick*=trending]'))">
+<i class="fa-solid fa-fire icon-bg" style="color:#f59e0b"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-fire" style="color:#f59e0b"></i><span class="font-bold text-sm">AI Trending Research</span><span class="badge badge-amber">AI</span></div>
+<p class="text-xs" style="color:var(--muted)">Auto-scan trending topics dari YouTube, TikTok, dan Instagram. Temukan ide konten viral.</p>
+</div>
+<div class="tool-card" onclick="switchTab('recreate',document.querySelector('[onclick*=recreate]'))">
+<i class="fa-solid fa-wand-magic-sparkles icon-bg" style="color:#a855f7"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i><span class="font-bold text-sm">AI Recreate</span><span class="badge badge-purple">AI</span></div>
+<p class="text-xs" style="color:var(--muted)">Recreate video trending dengan twist unik agar menjadi original content baru.</p>
+</div>
+<div class="tool-card" onclick="switchTab('original',document.querySelector('[onclick*=original]'))">
+<i class="fa-solid fa-feather-pointed icon-bg" style="color:#ec4899"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-feather-pointed" style="color:#ec4899"></i><span class="font-bold text-sm">Original Generator</span><span class="badge badge-pink">AI</span></div>
+<p class="text-xs" style="color:var(--muted)">Generate ide, script, storyboard, dan shotlist 100% original dari nol.</p>
+</div>
+<div class="tool-card" onclick="switchTab('autopost',document.querySelector('[onclick*=autopost]'))">
+<i class="fa-solid fa-paper-plane icon-bg" style="color:#10b981"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-paper-plane" style="color:#10b981"></i><span class="font-bold text-sm">Auto Post</span><span class="badge badge-emerald">AI</span></div>
+<p class="text-xs" style="color:var(--muted)">Auto-posting ke YouTube Shorts, Instagram Reels, dan Facebook dengan jadwal optimal.</p>
+</div>
+<div class="tool-card" onclick="switchTab('editor',document.querySelector('[onclick*=editor]'))">
+<i class="fa-solid fa-scissors icon-bg" style="color:#06b6d4"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-scissors" style="color:#06b6d4"></i><span class="font-bold text-sm">Edit Suite</span><span class="badge badge-cyan">PRO</span></div>
+<p class="text-xs" style="color:var(--muted)">Tools editing lengkap: trim, cut, merge, subtitle, filter, transisi, dan music sync.</p>
+</div>
+<div class="tool-card" onclick="switchTab('script',document.querySelector('[onclick*=script]'))">
+<i class="fa-solid fa-scroll icon-bg" style="color:#f59e0b"></i>
+<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-scroll" style="color:#f59e0b"></i><span class="font-bold text-sm">Script AI Writer</span><span class="badge badge-amber">AI</span></div>
+<p class="text-xs" style="color:var(--muted)">Tulis script video profesional dengan AI: hook, body, CTA, dan hashtag otomatis.</p>
+</div>
+</div>
+</div>
+
+<div class="card card-glow">
+<h3 class="font-tech font-black text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-trophy mr-2"></i> CONTENT CREATOR CHECKLIST</h3>
+<div id="checklist"></div>
+</div>
+</div>
+
+<!-- AI TRENDING -->
+<div id="tab-trending" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-fire text-2xl" style="color:#f59e0b"></i>
+<h2 class="font-tech font-black text-lg" style="color:#f59e0b">AI TRENDING RESEARCH</h2>
+</div>
+<div class="card mb-4">
+<div class="flex gap-2 flex-wrap mb-3">
+<select id="trendPlatform" class="input-field" style="width:auto;min-width:140px">
+<option value="youtube">YouTube</option>
+<option value="tiktok">TikTok</option>
+<option value="instagram">Instagram</option>
+<option value="facebook">Facebook</option>
+<option value="all">All Platforms</option>
+</select>
+<select id="trendCategory" class="input-field" style="width:auto;min-width:140px">
+<option value="all">All Categories</option>
+<option value="entertainment">Entertainment</option>
+<option value="education">Education</option>
+<option value="tech">Technology</option>
+<option value="gaming">Gaming</option>
+<option value="food">Food</option>
+<option value="travel">Travel</option>
+<option value="lifestyle">Lifestyle</option>
+<option value="sports">Sports</option>
+<option value="music">Music</option>
+<option value="comedy">Comedy</option>
+</select>
+<button onclick="scanTrending()" class="btn-amber" id="trendBtn"><i class="fa-solid fa-radar"></i> SCAN TRENDS</button>
+</div>
+<div id="trendResults" class="space-y-3"></div>
+</div>
+</div>
+
+<!-- AI RECREATE -->
+<div id="tab-recreate" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-wand-magic-sparkles text-2xl" style="color:#a855f7"></i>
+<h2 class="font-tech font-black text-lg" style="color:#a855f7">AI RECREATE</h2>
+</div>
+<div class="card mb-4">
+<label class="text-xs font-bold block mb-2" style="color:var(--muted)">PASTE URL VIDEO YANG INGIN DIRECREATE</label>
+<input type="text" id="recreateUrl" class="input-field mb-3" placeholder="https://youtube.com/watch?v=...">
+<label class="text-xs font-bold block mb-2" style="color:var(--muted)">ATAU DESKRIPSIKAN IDE KONTEN</label>
+<textarea id="recreateDesc" class="input-field mb-3" rows="3" placeholder="Contoh: Video tutorial masak nasi goreng yang sedang viral..."></textarea>
+<div class="flex gap-2 flex-wrap mb-3">
+<select id="recreateStyle" class="input-field" style="width:auto">
+<option value="twist">Twist Unik</option>
+<option value="parody">Parodi</option>
+<option value="remix">Remix</option>
+<option value="response">Response/React</option>
+<option value="educational">Edukasi</option>
+</select>
+<select id="recreateFormat" class="input-field" style="width:auto">
+<option value="shorts">Shorts (60s)</option>
+<option value="reels">Reels (90s)</option>
+<option value="long">Long Form (5min+)</option>
+</select>
+</div>
+<button onclick="recreateContent()" class="btn-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> GENERATE RECREATION PLAN</button>
+<div id="recreateResult" class="mt-4"></div>
+</div>
+</div>
+
+<!-- ORIGINAL GEN -->
+<div id="tab-original" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-feather-pointed text-2xl" style="color:#ec4899"></i>
+<h2 class="font-tech font-black text-lg" style="color:#ec4899">ORIGINAL CONTENT GENERATOR</h2>
+</div>
+<div class="card mb-4">
+<label class="text-xs font-bold block mb-2" style="color:var(--muted)">TOPIC / NICHE</label>
+<input type="text" id="origTopic" class="input-field mb-3" placeholder="Contoh: Teknologi AI, Resep Indonesia, Travel Tips...">
+<div class="flex gap-2 flex-wrap mb-3">
+<select id="origType" class="input-field" style="width:auto">
+<option value="tutorial">Tutorial</option>
+<option value="review">Review</option>
+<option value="story">Storytelling</option>
+<option value="listicle">Listicle (Top 10)</option>
+<option value="comparison">Comparison</option>
+<option value="myth">Myth Busting</option>
+<option value="challenge">Challenge</option>
+</select>
+<select id="origAudience" class="input-field" style="width:auto">
+<option value="general">General</option>
+<option value="young">Young (18-25)</option>
+<option value="professional">Professional</option>
+<option value="kids">Kids/Family</option>
+</select>
+<select id="origTone" class="input-field" style="width:auto">
+<option value="casual">Casual</option>
+<option value="professional">Professional</option>
+<option value="humor">Humor</option>
+<option value="dramatic">Dramatic</option>
+<option value="energetic">Energetic</option>
+</select>
+</div>
+<button onclick="generateOriginal()" class="btn-pink"><i class="fa-solid fa-feather-pointed"></i> GENERATE ORIGINAL CONTENT</button>
+<div id="origResult" class="mt-4"></div>
+</div>
+</div>
+
+<!-- AUTO POST -->
+<div id="tab-autopost" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-paper-plane text-2xl" style="color:#10b981"></i>
+<h2 class="font-tech font-black text-lg" style="color:#10b981">AUTO POST MANAGER</h2>
+</div>
+<div class="card mb-4">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+<div class="card" style="background:rgba(255,0,0,.05);border-color:rgba(255,0,0,.2)">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2"><i class="fa-brands fa-youtube text-xl" style="color:#ff0000"></i><span class="font-bold text-sm">YouTube Shorts</span></div>
+<label class="switch"><input type="checkbox" id="postYT" checked></label>
+</div>
+<p class="text-[10px]" style="color:var(--muted)">Auto-post ke YouTube Shorts</p>
+</div>
+<div class="card" style="background:rgba(236,72,153,.05);border-color:rgba(236,72,153,.2)">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2"><i class="fa-brands fa-instagram text-xl" style="color:#ec4899"></i><span class="font-bold text-sm">Instagram Reels</span></div>
+<label class="switch"><input type="checkbox" id="postIG" checked></label>
+</div>
+<p class="text-[10px]" style="color:var(--muted)">Auto-post ke Reels</p>
+</div>
+<div class="card" style="background:rgba(24,119,242,.05);border-color:rgba(24,119,242,.2)">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2"><i class="fa-brands fa-facebook text-xl" style="color:#1877f2"></i><span class="font-bold text-sm">Facebook</span></div>
+<label class="switch"><input type="checkbox" id="postFB" checked></label>
+</div>
+<p class="text-[10px]" style="color:var(--muted)">Auto-post ke Facebook</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+<div>
+<label class="text-xs font-bold block mb-1" style="color:var(--muted)">BEST POSTING TIME</label>
+<select id="postTime" class="input-field">
+<option value="06:00">06:00 (Pagi)</option>
+<option value="12:00">12:00 (Siang)</option>
+<option value="17:00" selected>17:00 (Sore - Peak)</option>
+<option value="20:00">20:00 (Malam)</option>
+<option value="22:00">22:00 (Late Night)</option>
+</select>
+</div>
+<div>
+<label class="text-xs font-bold block mb-1" style="color:var(--muted)">FREQUENCY</label>
+<select id="postFreq" class="input-field">
+<option value="daily">Daily</option>
+<option value="2x">2x per day</option>
+<option value="3x">3x per day</option>
+<option value="weekly">Weekly</option>
+<option value="custom">Custom</option>
+</select>
+</div>
+</div>
+<button onclick="schedulePost()" class="btn-primary"><i class="fa-solid fa-calendar-check"></i> SETUP AUTO POST</button>
+<div id="postSchedule" class="mt-4 space-y-2"></div>
+</div>
+</div>
+
+<!-- EDIT SUITE -->
+<div id="tab-editor" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-scissors text-2xl" style="color:#06b6d4"></i>
+<h2 class="font-tech font-black text-lg" style="color:#06b6d4">EDIT SUITE</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+<div class="tool-card" onclick="openEditTool('trim')">
+<i class="fa-solid fa-cut icon-bg" style="color:#06b6d4"></i>
+<i class="fa-solid fa-cut text-xl mb-2" style="color:#06b6d4"></i>
+<h4 class="font-bold text-sm">Trim & Cut</h4>
+<p class="text-[10px]" style="color:var(--muted)">Potong video dengan presisi</p>
+</div>
+<div class="tool-card" onclick="openEditTool('merge')">
+<i class="fa-solid fa-object-group icon-bg" style="color:#a855f7"></i>
+<i class="fa-solid fa-object-group text-xl mb-2" style="color:#a855f7"></i>
+<h4 class="font-bold text-sm">Merge & Join</h4>
+<p class="text-[10px]" style="color:var(--muted)">Gabungkan multiple video</p>
+</div>
+<div class="tool-card" onclick="openEditTool('subtitle')">
+<i class="fa-solid fa-closed-captioning icon-bg" style="color:#f59e0b"></i>
+<i class="fa-solid fa-closed-captioning text-xl mb-2" style="color:#f59e0b"></i>
+<h4 class="font-bold text-sm">Subtitle AI</h4>
+<p class="text-[10px]" style="color:var(--muted)">Auto-generate subtitle</p>
+</div>
+<div class="tool-card" onclick="openEditTool('filter')">
+<i class="fa-solid fa-wand-magic icon-bg" style="color:#ec4899"></i>
+<i class="fa-solid fa-wand-magic text-xl mb-2" style="color:#ec4899"></i>
+<h4 class="font-bold text-sm">Filters & FX</h4>
+<p class="text-[10px]" style="color:var(--muted)">Color grading & effects</p>
+</div>
+<div class="tool-card" onclick="openEditTool('transition')">
+<i class="fa-solid fa-right-left icon-bg" style="color:#10b981"></i>
+<i class="fa-solid fa-right-left text-xl mb-2" style="color:#10b981"></i>
+<h4 class="font-bold text-sm">Transitions</h4>
+<p class="text-[10px]" style="color:var(--muted)">Smooth scene transitions</p>
+</div>
+<div class="tool-card" onclick="openEditTool('music')">
+<i class="fa-solid fa-music icon-bg" style="color:#06b6d4"></i>
+<i class="fa-solid fa-music text-xl mb-2" style="color:#06b6d4"></i>
+<h4 class="font-bold text-sm">Music Sync</h4>
+<p class="text-[10px]" style="color:var(--muted)">Auto-sync dengan musik</p>
+</div>
+<div class="tool-card" onclick="openEditTool('thumbnail')">
+<i class="fa-solid fa-image icon-bg" style="color:#a855f7"></i>
+<i class="fa-solid fa-image text-xl mb-2" style="color:#a855f7"></i>
+<h4 class="font-bold text-sm">Thumbnail AI</h4>
+<p class="text-[10px]" style="color:var(--muted)">Generate thumbnail clickbait</p>
+</div>
+<div class="tool-card" onclick="openEditTool('compress')">
+<i class="fa-solid fa-file-zipper icon-bg" style="color:#f59e0b"></i>
+<i class="fa-solid fa-file-zipper text-xl mb-2" style="color:#f59e0b"></i>
+<h4 class="font-bold text-sm">Compress</h4>
+<p class="text-[10px]" style="color:var(--muted)">Optimize file size</p>
+</div>
+</div>
+<div id="editToolResult" class="card hidden-ui"></div>
+</div>
+
+<!-- SCRIPT AI -->
+<div id="tab-script" class="hidden-ui">
+<div class="flex items-center gap-2 mb-4">
+<i class="fa-solid fa-scroll text-2xl" style="color:#f59e0b"></i>
+<h2 class="font-tech font-black text-lg" style="color:#f59e0b">AI SCRIPT WRITER</h2>
+</div>
+<div class="card mb-4">
+<label class="text-xs font-bold block mb-2" style="color:var(--muted)">TOPIC VIDEO</label>
+<input type="text" id="scriptTopic" class="input-field mb-3" placeholder="Contoh: 5 Tips Hemat Listrik, Review iPhone 16...">
+<div class="flex gap-2 flex-wrap mb-3">
+<select id="scriptLength" class="input-field" style="width:auto">
+<option value="30s">30s (Shorts)</option>
+<option value="60s" selected>60s (Shorts)</option>
+<option value="90s">90s (Reels)</option>
+<option value="5min">5 min (Long)</option>
+<option value="10min">10 min (Long)</option>
+</select>
+<select id="scriptLang" class="input-field" style="width:auto">
+<option value="id" selected>Indonesia</option>
+<option value="en">English</option>
+<option value="mixed">Mixed ID/EN</option>
+</select>
+</div>
+<button onclick="generateScript()" class="btn-amber"><i class="fa-solid fa-scroll"></i> WRITE SCRIPT</button>
+<div id="scriptResult" class="mt-4"></div>
+</div>
+</div>
+
+<!-- LIBRARY -->
+<div id="tab-library" class="hidden-ui">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<i class="fa-solid fa-folder-open text-2xl" style="color:#a855f7"></i>
+<h2 class="font-tech font-black text-lg" style="color:#a855f7">CONTENT LIBRARY</h2>
+</div>
+<button onclick="exportLibrary()" class="btn-outline"><i class="fa-solid fa-download"></i> EXPORT</button>
+</div>
+<div id="libraryContent" class="space-y-3"></div>
+</div>
+
+</section>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="foot">
+<span>AI Video Editor Pro v2.0 &copy; 2026 by Mohamad Hartadi</span>
+<div class="flex gap-3">
+<a href="https://www.facebook.com/m.hartadi" target="_blank" style="color:var(--muted)">FB</a>
+<a href="https://newbieonline7.blogspot.com/" target="_blank" style="color:var(--muted)">Blog</a>
+<a href="https://wa.me/6282231036047" target="_blank" style="color:var(--muted)">WA</a>
+</div>
+</footer>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay hidden-ui" onclick="closeModal(event)">
+<div class="modal-box" onclick="event.stopPropagation()">
+<div class="flex justify-between items-center mb-4">
+<h3 id="modalTitle" class="font-tech font-bold text-lg" style="color:#06b6d4"></h3>
+<button onclick="document.getElementById('modal').classList.add('hidden-ui')" class="text-slate-400 hover:text-red-400 text-2xl">&times;</button>
+</div>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<script>
+// STATE
+let stats={trending:0,recreated:0,original:0,posted:0,timeSaved:0};
+let contentLibrary=[];
+let trendingData=[];
+let postSchedule=[];
+
+// INIT
+document.addEventListener('DOMContentLoaded',()=>{
+setTimeout(()=>{document.getElementById('loader').style.display='none'},1200);
+loadData();renderChecklist();updateStats();renderLibrary();
+});
+
+// TABS
+function switchTab(tabId,btn){
+document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add('hidden-ui'));
+document.getElementById('tab-'+tabId)?.classList.remove('hidden-ui');
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+
+// CHECKLIST
+const checklistItems=[
+{text:'Scan trending topics dengan AI Trending Research',done:false},
+{text:'Pilih ide dan recreate dengan twist unik',done:false},
+{text:'Generate script dengan Script AI Writer',done:false},
+{text:'Generate storyboard dan shotlist original',done:false},
+{text:'Edit dengan Edit Suite (trim, subtitle, filter)',done:false},
+{text:'Setup auto-post ke YouTube, Reels, Facebook',done:false}
+];
+function renderChecklist(){
+const c=document.getElementById('checklist');
+c.innerHTML=checklistItems.map((item,i)=>
+`<div class="checklist-item"><div class="check-icon ${item.done?'done':''}" onclick="toggleCheck(${i})">${item.done?'<i class=\"fa-solid fa-check text-[10px]\"></i>':''}</div><div class="flex-1"><p class="text-xs ${item.done?'line-through opacity-50':''}" style="color:var(--text)">${item.text}</p></div></div>`
+).join('');
+}
+function toggleCheck(i){checklistItems[i].done=!checklistItems[i].done;renderChecklist();saveData();}
+
+// TRENDING
+async function scanTrending(){
+const platform=document.getElementById('trendPlatform').value;
+const category=document.getElementById('trendCategory').value;
+const btn=document.getElementById('trendBtn');
+btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> SCANNING...';
+btn.disabled=true;
+// Simulate AI scan
+await new Promise(r=>setTimeout(r,1500));
+const topics=generateTrendingTopics(platform,category);
+trendingData=topics;
+stats.trending=topics.length;
+updateStats();saveData();
+const c=document.getElementById('trendResults');
+c.innerHTML=topics.map((t,i)=>
+`<div class="trend-card fade-in">
+<div class="flex justify-between items-start mb-2">
+<div><h4 class="font-bold text-sm" style="color:var(--text)">${t.title}</h4><p class="text-[10px] mt-1" style="color:var(--muted)">${t.desc}</p></div>
+<span class="badge ${t.viral>80?'badge-pink':t.viral>50?'badge-amber':'badge-cyan'}"><i class="fa-solid fa-fire"></i> ${t.viral}%</span>
+</div>
+<div class="flex items-center gap-2 mt-3">
+<span class="badge badge-cyan"><i class="fa-solid fa-eye"></i> ${t.views}</span>
+<span class="badge badge-purple"><i class="fa-solid fa-heart"></i> ${t.likes}</span>
+<span class="badge badge-emerald"><i class="fa-solid fa-share"></i> ${t.shares}</span>
+<button onclick="useTrend(${i})" class="btn-primary text-[10px] py-1 px-3">USE THIS</button>
+</div>
+</div>`
+).join('');
+btn.innerHTML='<i class="fa-solid fa-radar"></i> RE-SCAN';
+btn.disabled=false;
+}
+
+function generateTrendingTopics(platform,category){
+const templates={
+entertainment:['Drama selebriti terbaru 2026','Behind the scene film box office','Challenge dance viral terbaru'],
+education:['5 fakta sains yang jarang diketahui','Belajar matematika dalam 60 detik','Sejarah tersembunyi dunia'],
+tech:['AI tools wajib untuk content creator','Review gadget termurah 2026','Tips coding untuk pemula'],
+gaming:['Game mobile terbaik 2026','E-sport tournament highlight','Speedrun world record baru'],
+food:['Resep viral 60 detik','Street food terenak di Indonesia','Hack masak untuk pemula'],
+travel:['Hidden gem destinasi Indonesia','Tips hemat traveling 2026','Solo travel guide aman'],
+lifestyle:['Morning routine produktif','Skincare routine budget friendly','Tips organize kamar kos'],
+sports:['Highlight pertandingan terakhir','Olahraga untuk pemula','Nutrisi atlet profesional'],
+music:['Lagu viral TikTok 2026','Cover lagu terpopuler','Tutorial alat musik'],
+comedy:['Stand up comedy terbaru','Prank viral terlucu','Reaction komedi terbaik']
+};
+const cats=category==='all'?Object.keys(templates):[category];
+let results=[];
+cats.forEach(cat=>{
+const items=templates[cat]||templates.entertainment;
+items.forEach((item,i)=>{
+results.push({
+title:item,
+desc:`Kategori: ${cat} | Platform: ${platform==='all'?'Multi':platform}`,
+viral:Math.floor(Math.random()*50)+40,
+views:(Math.random()*5+0.5).toFixed(1)+'M',
+likes:(Math.random()*500+50).toFixed(0)+'K',
+shares:(Math.random()*100+10).toFixed(0)+'K',
+category:cat
+});
+});
+});
+return results.slice(0,8);
+}
+
+function useTrend(i){
+const t=trendingData[i];
+document.getElementById('recreateDesc').value=t.title+' - '+t.desc;
+switchTab('recreate',document.querySelector('[onclick*=recreate]'));
+}
+
+// RECREATE
+async function recreateContent(){
+const url=document.getElementById('recreateUrl').value.trim();
+const desc=document.getElementById('recreateDesc').value.trim();
+if(!url&&!desc)return alert('Isi URL atau deskripsi video!');
+const btn=event.target;
+btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> GENERATING...';
+btn.disabled=true;
+await new Promise(r=>setTimeout(r,2000));
+const style=document.getElementById('recreateStyle').value;
+const format=document.getElementById('recreateFormat').value;
+const plan=generateRecreatePlan(desc||url,style,format);
+stats.recreated++;updateStats();saveData();
+contentLibrary.push({type:'recreate',title:desc||url,data:plan,date:new Date().toISOString()});
+saveData();
+document.getElementById('recreateResult').innerHTML=
+`<div class="card fade-in">
+<h4 class="font-tech font-bold text-sm mb-3" style="color:#a855f7"><i class="fa-solid fa-wand-magic-sparkles"></i> RECREATION PLAN</h4>
+<div class="space-y-3">
+<div><span class="badge badge-purple">HOOK (0-3s)</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hook}</p></div>
+<div><span class="badge badge-cyan">TWIST IDEA</span><p class="text-xs mt-1" style="color:var(--text)">${plan.twist}</p></div>
+<div><span class="badge badge-amber">STRUCTURE</span><p class="text-xs mt-1 mt-2" style="color:var(--text)">${plan.structure}</p></div>
+<div><span class="badge badge-pink">HASHTAGS</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hashtags}</p></div>
+<div><span class="badge badge-emerald">DIFFERENTIATOR</span><p class="text-xs mt-1" style="color:var(--text)">${plan.diff}</p></div>
+</div>
+<button onclick="saveToLibrary('recreate','${desc||url}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
+</div>`;
+btn.innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> GENERATE RECREATION PLAN';
+btn.disabled=false;
+}
+
+function generateRecreatePlan(content,style,format){
+const twists={
+twist:'Ubah angle cerita: jika original membahas kelebihan, versi kamu bahas kekurangan atau sisi jarang diketahui',
+parody:'Buat versi komedi/satire dengan elemen budaya lokal Indonesia',
+remix:'Gabungkan 2-3 tren menjadi satu konten baru yang fresh',
+response:'Berikan opini pribadi atau faktual dengan data pendukung',
+educational:'Tambahkan edukasi: jelaskan "mengapa" dan "bagaimana" dengan visual infografis'
+};
+const hooks=['Tunggu dulu! Semua orang salah soal ini...','3 hal yang tidak ada yang kasih tahu tentang...','Ini rahasia yang disembunyikan industri...','Saya coba sendiri dan hasilnya...'];
+return{
+hook:hooks[Math.floor(Math.random()*hooks.length)],
+twist:twists[style]||twists.twist,
+structure:`1. Hook (3s): ${hooks[Math.floor(Math.random()*hooks.length)]}\n2. Context (10s): Jelaskan latar belakang\n3. Main Content (30s): ${style==='long'?'Deep dive dengan 3-5 poin':'1-2 poin utama dengan visual'}\n4. CTA (5s): Like, follow, comment untuk part 2`,
+hashtags:'#viral #trending #fyp #foryou #indonesia #contentcreator #'+style+' #'+format,
+diff:`Originality score: ${Math.floor(Math.random()*20)+75}%. Konten kamu unik karena: angle berbeda, nuansa lokal, dan value tambahan edukasi.`
+};
+}
+
+// ORIGINAL GEN
+async function generateOriginal(){
+const topic=document.getElementById('origTopic').value.trim();
+if(!topic)return alert('Isi topic terlebih dahulu!');
+const btn=event.target;
+btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> GENERATING...';
+btn.disabled=true;
+await new Promise(r=>setTimeout(r,2000));
+const type=document.getElementById('origType').value;
+const tone=document.getElementById('origTone').value;
+const plan=generateOriginalPlan(topic,type,tone);
+stats.original++;updateStats();saveData();
+contentLibrary.push({type:'original',title:topic,data:plan,date:new Date().toISOString()});
+saveData();
+document.getElementById('origResult').innerHTML=
+`<div class="card fade-in">
+<h4 class="font-tech font-bold text-sm mb-3" style="color:#ec4899"><i class="fa-solid fa-feather-pointed"></i> ORIGINAL CONTENT PLAN</h4>
+<div class="space-y-3">
+<div><span class="badge badge-pink">TITLE</span><p class="text-sm font-bold mt-1" style="color:var(--text)">${plan.title}</p></div>
+<div><span class="badge badge-cyan">HOOK</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hook}</p></div>
+<div><span class="badge badge-amber">STORYBOARD</span><pre class="text-xs mt-2 p-3 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:monospace">${plan.storyboard}</pre></div>
+<div><span class="badge badge-purple">SHOTLIST</span><pre class="text-xs mt-2 p-3 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:monospace">${plan.shotlist}</pre></div>
+<div><span class="badge badge-emerald">HASHTAGS</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hashtags}</p></div>
+</div>
+<button onclick="saveToLibrary('original','${topic}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
+</div>`;
+btn.innerHTML='<i class="fa-solid fa-feather-pointed"></i> GENERATE ORIGINAL CONTENT';
+btn.disabled=false;
+}
+
+function generateOriginalPlan(topic,type,tone){
+const titles={
+tutorial:`CARA MUDAH ${topic.toUpperCase()} DALAM 60 DETIK`,
+review:`REVIEW JUJUR: ${topic.toUpperCase()} - WORTH IT GA SIH?`,
+story:`CERITA NYATA: ${topic.toUpperCase()} YANG NGUBAH HIDUP`,
+listicle:`TOP 5 ${topic.toUpperCase()} YANG WAJIB KAMU TAU`,
+comparison:`${topic.toUpperCase()} vs LAINNYA - MANA YANG LEBIH BAGUS?`,
+myth:`5 MITOS ${topic.toUpperCase()} YANG TERNYATA SALAH!`,
+challenge:`CHALLENGE ${topic.toUpperCase()} SELAMA 7 HARI`
+};
+const hooks=['Stop scroll! Ini yang kamu cari...','No way! Gak nyangka ${topic} bisa...','Simpan sebelum hilang!','Kamu wajib tahu ini tentang '+topic];
+return{
+title:titles[type]||titles.tutorial,
+hook:hooks[Math.floor(Math.random()*hooks.length)],
+storyboard:`SCENE 1 (0-3s): Hook dengan close-up wajah ekspresi kaget\nSCENE 2 (3-10s): B-roll ${topic} dengan text overlay\nSCENE 3 (10-25s): Main content - demo/tutorial/tips\nSCENE 4 (25-45s): Deep dive - data, contoh, atau evidence\nSCENE 5 (45-55s): Climax - reveal/twist\nSCENE 6 (55-60s): CTA + subscribe`,
+shotlist:`SHOT 1: Medium close-up, 24fps, natural light\nSHOT 2: B-roll wide, 30fps, ${tone} mood\nSHOT 3: Detail shots, macro, 60fps slow-mo\nSHOT 4: Talking head, 24fps, studio light\nSHOT 5: Aerial/drone (if available), 30fps\nMUSIC: ${tone==='energetic'?'Upbeat electronic 120bpm':tone==='dramatic'?'Cinematic tension build':'Chill lo-fi 90bpm'}`,
+hashtags:`#${topic.replace(/\s/g,'')} #originalcontent #${type} #fyp #viral #trending #indonesia #contentcreator #shorts #reels`
+};
+}
+
+// SCRIPT AI
+async function generateScript(){
+const topic=document.getElementById('scriptTopic').value.trim();
+if(!topic)return alert('Isi topic!');
+const btn=event.target;
+btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> WRITING...';
+btn.disabled=true;
+await new Promise(r=>setTimeout(r,1500));
+const length=document.getElementById('scriptLength').value;
+const lang=document.getElementById('scriptLang').value;
+const script=generateScriptContent(topic,length,lang);
+contentLibrary.push({type:'script',title:topic,data:script,date:new Date().toISOString()});
+saveData();
+document.getElementById('scriptResult').innerHTML=
+`<div class="card fade-in">
+<div class="flex justify-between items-center mb-3">
+<h4 class="font-tech font-bold text-sm" style="color:#f59e0b"><i class="fa-solid fa-scroll"></i> SCRIPT: ${topic}</h4>
+<button onclick="copyScript()" class="btn-outline"><i class="fa-solid fa-copy"></i> COPY</button>
+</div>
+<pre id="scriptText" class="text-xs p-4 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.8">${script}</pre>
+<button onclick="saveToLibrary('script','${topic}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
+</div>`;
+btn.innerHTML='<i class="fa-solid fa-scroll"></i> WRITE SCRIPT';
+btn.disabled=false;
+}
+
+function generateScriptContent(topic,length,lang){
+const isID=lang==='id'||lang==='mixed';
+const isEN=lang==='en'||lang==='mixed';
+const dur=length==='30s'?30:length==='60s'?60:length==='90s'?90:length==='5min'?300:600;
+const hook=isID?'Tunggu! Jangan scroll dulu.':'Wait! Don\'t scroll. ';
+const cta=isID?'Like, share, dan follow untuk konten lainnya!':'Like, share, and follow for more!';
+let script=`=== SCRIPT: ${topic.toUpperCase()} ===
+Duration: ${dur}s | Language: ${lang.toUpperCase()}
+==========================
+
+[0-3s] HOOK:
+${hook} ${isID?topic+' ini akan mengubah cara kamu berpikir.':'This will change how you think about '+topic+'.'}
+(Visual: Close-up wajah, ekspresi surprised, text overlay besar)
+
+[3-10s] INTRO:
+${isID?'Halo semua! Hari ini kita bahas '+topic+'. Tapi bukan yang biasa - ini yang versi lengkap.':'Hey everyone! Today we\'re diving into '+topic+'. But not the usual stuff - the complete version.'}
+(Visual: B-roll, text overlay dengan key points)
+
+[10-${Math.floor(dur*0.6)}s] MAIN CONTENT:
+${isID?'Point 1: '+topic+' dasar yang harus dipahami\nPoint 2: Tips dan trik praktis\nPoint 3: Kesalahan umum yang harus dihindari':'Point 1: Essential basics of '+topic+'\nPoint 2: Practical tips and tricks\nPoint 3: Common mistakes to avoid'}
+(Visual: Demo, screen recording, atau visual examples)
+
+[${Math.floor(dur*0.6)}-${Math.floor(dur*0.85)}s] DEEP DIVE:
+${isID?'Sekarang, mari kita masuk lebih dalam. '+topic+' sebenarnya memiliki aspek yang jarang dibahas...':'Now, let\'s go deeper. '+topic+' actually has aspects rarely discussed...'}
+(Visual: Data visualization, comparison chart, atau evidence)
+
+[${Math.floor(dur*0.85)}-${dur}s] CTA:
+${cta}
+${isID?'Komentar di bawah jika ada pertanyaan tentang '+topic+'.':'Comment below if you have questions about '+topic+'.'}
+(Visual: Subscribe button animation, end screen)
+
+==========================
+HASHTAGS: #${topic.replace(/\s/g,'')} #viral #trending #fyp #contentcreator`;
+return script;
+}
+
+function copyScript(){const t=document.getElementById('scriptText')?.textContent;if(t)navigator.clipboard.writeText(t)}
+
+// AUTO POST
+function schedulePost(){
+const platforms=[];
+if(document.getElementById('postYT').checked)platforms.push('YouTube Shorts');
+if(document.getElementById('postIG').checked)platforms.push('Instagram Reels');
+if(document.getElementById('postFB').checked)platforms.push('Facebook');
+const time=document.getElementById('postTime').value;
+const freq=document.getElementById('postFreq').value;
+if(platforms.length===0)return alert('Pilih minimal 1 platform!');
+postSchedule={platforms,time,freq,active:true};
+stats.posted+=platforms.length;updateStats();saveData();
+const c=document.getElementById('postSchedule');
+c.innerHTML=
+`<div class="card fade-in" style="border-color:#10b981">
+<h4 class="font-tech font-bold text-sm mb-2" style="color:#10b981"><i class="fa-solid fa-check-circle"></i> AUTO POST ACTIVE</h4>
+<div class="space-y-2 text-xs">
+<p><b style="color:var(--text)">Platforms:</b> ${platforms.join(', ')}</p>
+<p><b style="color:var(--text)">Best Time:</b> ${time} WIB</p>
+<p><b style="color:var(--text)">Frequency:</b> ${freq}</p>
+<p><b style="color:var(--text)">Status:</b> <span class="badge badge-emerald">ACTIVE</span></p>
+</div>
+<p class="text-[10px] mt-3" style="color:var(--muted)">Auto-post akan menjadwalkan konten dari library ke platform yang dipilih pada waktu optimal.</p>
+</div>`;
+}
+
+// EDIT SUITE
+function openEditTool(tool){
+const tools={
+trim:{title:'Trim & Cut',content:'<p class="text-xs mb-3" style="color:var(--muted)">Upload video, set start/end time, dan export dengan kualitas pilihan. Support format MP4, MOV, WebM.</p><div class="space-y-2"><input type="text" class="input-field" placeholder="Video URL or upload"><div class="flex gap-2"><input type="number" class="input-field" placeholder="Start (sec)" style="width:80px"><input type="number" class="input-field" placeholder="End (sec)" style="width:80px"><button class="btn-primary">TRIM</button></div></div>'},
+merge:{title:'Merge & Join',content:'<p class="text-xs mb-3" style="color:var(--muted)">Gabungkan multiple video menjadi satu. Drag untuk reorder.</p><div class="space-y-2"><button class="btn-primary"><i class="fa-solid fa-plus"></i> ADD VIDEO</button><div class="card" style="background:#020617;text-align:center;padding:30px"><i class="fa-solid fa-cloud-arrow-up text-3xl" style="color:var(--muted)"></i><p class="text-xs mt-2" style="color:var(--muted)">Drop video di sini</p></div><button class="btn-primary">MERGE ALL</button></div>'},
+subtitle:{title:'Subtitle AI Generator',content:'<p class="text-xs mb-3" style="color:var(--muted)">Auto-generate subtitle dari audio video. Support 50+ bahasa.</p><div class="space-y-2"><select class="input-field" style="width:auto"><option>Indonesia</option><option>English</option><option>Auto-detect</option></select><button class="btn-primary"><i class="fa-solid fa-closed-captioning"></i> GENERATE SUBTITLE</button></div><p class="text-[10px] mt-2" style="color:var(--muted)">AI akan transcribe audio dan generate file SRT/VTT</p>'},
+filter:{title:'Filters & Effects',content:'<div class="grid grid-cols-3 gap-2"><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-sun text-xl" style="color:#f59e0b"></i><p class="text-[10px] mt-1">Warm</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-moon text-xl" style="color:#06b6d4"></i><p class="text-[10px] mt-1">Cool</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-droplet text-xl" style="color:#ec4899"></i><p class="text-[10px] mt-1">Vintage</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-fire text-xl" style="color:#ef4444"></i><p class="text-[10px] mt-1">Hot</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-snowflake text-xl" style="color:#06b6d4"></i><p class="text-[10px] mt-1">Cold</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-wand-magic text-xl" style="color:#a855f7"></i><p class="text-[10px] mt-1">AI Auto</p></div></div>'},
+transition:{title:'Transitions',content:'<div class="space-y-2"><div class="trend-card cursor-pointer"><b class="text-sm">Fade</b><p class="text-[10px]" style="color:var(--muted)">Smooth fade in/out</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Zoom</b><p class="text-[10px]" style="color:var(--muted)">Zoom in transition</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Slide</b><p class="text-[10px]" style="color:var(--muted)">Horizontal slide</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Glitch</b><p class="text-[10px]" style="color:var(--muted)">Digital glitch effect</p></div><div class="trend-card cursor-pointer"><b class="text-sm"> Whip Pan</b><p class="text-[10px]" style="color:var(--muted)">Fast pan transition</p></div></div>'},
+music:{title:'Music Sync',content:'<p class="text-xs mb-3" style="color:var(--muted)">Auto-sync video cuts dengan beat musik. Pilih genre dan AI akan match.</p><select class="input-field mb-2" style="width:auto"><option>Electronic (120bpm)</option><option>Hip Hop (90bpm)</option><option>Pop (100bpm)</option><option>Cinematic (60bpm)</option><option>Lo-fi (80bpm)</option></select><button class="btn-primary"><i class="fa-solid fa-music"></i> AUTO-SYNC</button>'},
+thumbnail:{title:'Thumbnail AI Generator',content:'<p class="text-xs mb-3" style="color:var(--muted)">Generate thumbnail clickbait dengan AI. Pilih template, warna, dan text.</p><div class="space-y-2"><input type="text" class="input-field" placeholder="Thumbnail text (max 5 kata)"><div class="flex gap-2"><button class="btn-pink text-[10px]">SHOCKED</button><button class="btn-amber text-[10px]">QUESTION</button><button class="btn-primary text-[10px]">NUMBER</button></div><button class="btn-primary"><i class="fa-solid fa-image"></i> GENERATE THUMBNAIL</button></div>'},
+compress:{title:'Video Compressor',content:'<p class="text-xs mb-3" style="color:var(--muted)">Optimize file size tanpa mengurangi kualitas signifikan.</p><div class="space-y-2"><select class="input-field" style="width:auto"><option>Low (480p) - 70% smaller</option><option>Medium (720p) - 50% smaller</option><option selected>High (1080p) - 30% smaller</option><option>Original (4K) - no compression</option></select><button class="btn-primary"><i class="fa-solid fa-file-zipper"></i> COMPRESS</button></div>'}
+};
+const t=tools[tool];if(!t)return;
+document.getElementById('editToolResult').classList.remove('hidden-ui');
+document.getElementById('editToolResult').innerHTML=
+`<h4 class="font-tech font-bold text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-scissors"></i> ${t.title}</h4>${t.content}`;
+}
+
+// LIBRARY
+function saveToLibrary(type,title){
+contentLibrary.push({type,title,data:'Saved from '+type,date:new Date().toISOString()});
+saveData();renderLibrary();
+alert('Saved to library!');
+}
+function renderLibrary(){
+const c=document.getElementById('libraryContent');
+if(!c)return;
+if(contentLibrary.length===0){c.innerHTML='<p class="text-center text-sm mt-8" style="color:var(--muted)">Belum ada konten tersimpan. Generate dari tab lain lalu klik SAVE.</p>';return}
+c.innerHTML=contentLibrary.map((item,i)=>
+`<div class="trend-card fade-in">
+<div class="flex justify-between items-start">
+<div><span class="badge ${item.type==='recreate'?'badge-purple':item.type==='original'?'badge-pink':item.type==='script'?'badge-amber':'badge-cyan'}">${item.type.toUpperCase()}</span><h4 class="font-bold text-sm mt-2" style="color:var(--text)">${item.title}</h4><p class="text-[10px]" style="color:var(--muted)">${new Date(item.date).toLocaleString('id-ID')}</p></div>
+<button onclick="deleteLibItem(${i})" class="text-slate-400 hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+</div>
+</div>`
+).join('');
+}
+function deleteLibItem(i){contentLibrary.splice(i,1);saveData();renderLibrary()}
+function exportLibrary(){const d=JSON.stringify(contentLibrary,null,2);const blob=new Blob([d],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='video-editor-library.json';a.click()}
+
+// MODAL
+function closeModal(e){if(e.target.id==='modal')document.getElementById('modal').classList.add('hidden-ui')}
+
+// STATS
+function updateStats(){
+document.getElementById('statTrending').textContent=stats.trending;
+document.getElementById('statRecreated').textContent=stats.recreated;
+document.getElementById('statOriginal').textContent=stats.original;
+document.getElementById('statPosted').textContent=stats.posted;
+document.getElementById('statTime').textContent=Math.round((stats.recreated+stats.original)*0.5)+'h';
+}
+
+// PERSISTENCE
+function saveData(){try{localStorage.setItem('ve_stats',JSON.stringify(stats));localStorage.setItem('ve_library',JSON.stringify(contentLibrary));localStorage.setItem('ve_checklist',JSON.stringify(checklistItems))}catch(e){}}
+function loadData(){try{const s=localStorage.getItem('ve_stats');if(s)stats=JSON.parse(s);const l=localStorage.getItem('ve_library');if(l)contentLibrary=JSON.parse(l);const c=localStorage.getItem('ve_checklist');if(c){const items=JSON.parse(c);items.forEach((item,i)=>{if(checklistItems[i])checklistItems[i].done=item.done})}}catch(e){}}
+</script>
+</body>
+</html>
