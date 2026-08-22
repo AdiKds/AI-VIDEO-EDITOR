@@ -1,710 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Kebencanaan Terpadu (BNPB PRO) - Pusdalops Nasional</title>
+    
+    <!-- External Frameworks & Fonts -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet, Chart.js & Three.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-<!-- DASHBOARD -->
-<div id="tab-dashboard" class="fade-in">
-<div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mb-6">
-<div class="card text-center">
-<i class="fa-solid fa-fire text-3xl mb-2" style="color:#f59e0b"></i>
-<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Trending Found</h3>
-<p class="text-2xl md:text-3xl font-tech font-black" style="color:#f59e0b" id="statTrending">0</p>
-</div>
-<div class="card text-center">
-<i class="fa-solid fa-wand-magic-sparkles text-3xl mb-2" style="color:#a855f7"></i>
-<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Recreated</h3>
-<p class="text-2xl md:text-3xl font-tech font-black" style="color:#a855f7" id="statRecreated">0</p>
-</div>
-<div class="card text-center">
-<i class="fa-solid fa-feather-pointed text-3xl mb-2" style="color:#ec4899"></i>
-<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Original Made</h3>
-<p class="text-2xl md:text-3xl font-tech font-black" style="color:#ec4899" id="statOriginal">0</p>
-</div>
-<div class="card text-center">
-<i class="fa-solid fa-paper-plane text-3xl mb-2" style="color:#10b981"></i>
-<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Posted</h3>
-<p class="text-2xl md:text-3xl font-tech font-black" style="color:#10b981" id="statPosted">0</p>
-</div>
-<div class="card text-center">
-<i class="fa-solid fa-clock text-3xl mb-2" style="color:#06b6d4"></i>
-<h3 class="text-[10px] font-mono uppercase" style="color:var(--muted)">Time Saved</h3>
-<p class="text-2xl md:text-3xl font-tech font-black" style="color:#06b6d4" id="statTime">0h</p>
-</div>
-</div>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; font-size: 15px; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        
+        .theme-dark {
+            --bg-main: #020617; --bg-card: rgba(15, 23, 42, 0.95); --bg-header: rgba(15, 23, 42, 0.92);
+            --border-color: rgba(249, 115, 22, 0.6); --text-main: #f8fafc; --text-muted: #94a3b8;
+            --panel-inner: rgba(30, 41, 59, 0.7); --map-filter: brightness(0.85) contrast(1.2);
+            --accent-orange: #f97316; --tooltip-bg: rgba(15, 23, 42, 0.95); --tooltip-border: #f97316;
+            --tooltip-text: #ffffff;
+        }
+        .theme-light {
+            --bg-main: #f1f5f9; --bg-card: #ffffff; --bg-header: #ffffff;
+            --border-color: #cbd5e1; --text-main: #0f172a; --text-muted: #475569;
+            --panel-inner: #f8fafc; --map-filter: brightness(1) contrast(1);
+            --accent-orange: #ea580c; --tooltip-bg: rgba(255, 255, 255, 0.98); --tooltip-border: #ea580c;
+            --tooltip-text: #0f172a;
+        }
 
-<div class="card mb-4">
-<h3 class="font-tech font-black text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-bolt mr-2"></i> 5 AI FEATURES</h3>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-<div class="tool-card" onclick="switchTab('trending',document.querySelector('[onclick*=trending]'))">
-<i class="fa-solid fa-fire icon-bg" style="color:#f59e0b"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-fire" style="color:#f59e0b"></i><span class="font-bold text-sm">AI Trending Research</span><span class="badge badge-amber">AI</span></div>
-<p class="text-xs" style="color:var(--muted)">Auto-scan trending topics dari YouTube, TikTok, dan Instagram. Temukan ide konten viral.</p>
-</div>
-<div class="tool-card" onclick="switchTab('recreate',document.querySelector('[onclick*=recreate]'))">
-<i class="fa-solid fa-wand-magic-sparkles icon-bg" style="color:#a855f7"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i><span class="font-bold text-sm">AI Recreate</span><span class="badge badge-purple">AI</span></div>
-<p class="text-xs" style="color:var(--muted)">Recreate video trending dengan twist unik agar menjadi original content baru.</p>
-</div>
-<div class="tool-card" onclick="switchTab('original',document.querySelector('[onclick*=original]'))">
-<i class="fa-solid fa-feather-pointed icon-bg" style="color:#ec4899"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-feather-pointed" style="color:#ec4899"></i><span class="font-bold text-sm">Original Generator</span><span class="badge badge-pink">AI</span></div>
-<p class="text-xs" style="color:var(--muted)">Generate ide, script, storyboard, dan shotlist 100% original dari nol.</p>
-</div>
-<div class="tool-card" onclick="switchTab('autopost',document.querySelector('[onclick*=autopost]'))">
-<i class="fa-solid fa-paper-plane icon-bg" style="color:#10b981"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-paper-plane" style="color:#10b981"></i><span class="font-bold text-sm">Auto Post</span><span class="badge badge-emerald">AI</span></div>
-<p class="text-xs" style="color:var(--muted)">Auto-posting ke YouTube Shorts, Instagram Reels, dan Facebook dengan jadwal optimal.</p>
-</div>
-<div class="tool-card" onclick="switchTab('editor',document.querySelector('[onclick*=editor]'))">
-<i class="fa-solid fa-scissors icon-bg" style="color:#06b6d4"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-scissors" style="color:#06b6d4"></i><span class="font-bold text-sm">Edit Suite</span><span class="badge badge-cyan">PRO</span></div>
-<p class="text-xs" style="color:var(--muted)">Tools editing lengkap: trim, cut, merge, subtitle, filter, transisi, dan music sync.</p>
-</div>
-<div class="tool-card" onclick="switchTab('script',document.querySelector('[onclick*=script]'))">
-<i class="fa-solid fa-scroll icon-bg" style="color:#f59e0b"></i>
-<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-scroll" style="color:#f59e0b"></i><span class="font-bold text-sm">Script AI Writer</span><span class="badge badge-amber">AI</span></div>
-<p class="text-xs" style="color:var(--muted)">Tulis script video profesional dengan AI: hook, body, CTA, dan hashtag otomatis.</p>
-</div>
-</div>
-</div>
+        .glow-border { box-shadow: 0 0 15px rgba(249, 115, 22, 0.35); border: 2px solid var(--accent-orange) !important; }
+        .glow-text { text-shadow: 0 0 12px rgba(249, 115, 22, 0.6); }
+        
+        /* 3D Flip Container & Strict Overflow Protection */
+        .flip-container { perspective: 1200px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; } 
+        .flip-front, .flip-back { 
+            position: absolute; width: 100%; height: 100%; 
+            backface-visibility: hidden; -webkit-backface-visibility: hidden; 
+            top: 0; left: 0; overflow: hidden; border-radius: inherit;
+        }
+        .flip-back { transform: rotateY(180deg); }
+        .flip-container.flipped .flip-inner { transform: rotateY(180deg); }
+        
+        .flip-container.flipped .flip-front { visibility: hidden; pointer-events: none; }
+        .flip-container:not(.flipped) .flip-back { visibility: hidden; pointer-events: none; }
 
-<div class="card card-glow">
-<h3 class="font-tech font-black text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-trophy mr-2"></i> CONTENT CREATOR CHECKLIST</h3>
-<div id="checklist"></div>
-</div>
-</div>
+        .is-map-fullscreen {
+            position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+            z-index: 9990 !important; border-radius: 0px !important; margin: 0 !important;
+        }
 
-<!-- AI TRENDING -->
-<div id="tab-trending" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-fire text-2xl" style="color:#f59e0b"></i>
-<h2 class="font-tech font-black text-lg" style="color:#f59e0b">AI TRENDING RESEARCH</h2>
-</div>
-<div class="card mb-4">
-<div class="flex gap-2 flex-wrap mb-3">
-<select id="trendPlatform" class="input-field" style="width:auto;min-width:140px">
-<option value="youtube">YouTube</option>
-<option value="tiktok">TikTok</option>
-<option value="instagram">Instagram</option>
-<option value="facebook">Facebook</option>
-<option value="all">All Platforms</option>
-</select>
-<select id="trendCategory" class="input-field" style="width:auto;min-width:140px">
-<option value="all">All Categories</option>
-<option value="entertainment">Entertainment</option>
-<option value="education">Education</option>
-<option value="tech">Technology</option>
-<option value="gaming">Gaming</option>
-<option value="food">Food</option>
-<option value="travel">Travel</option>
-<option value="lifestyle">Lifestyle</option>
-<option value="sports">Sports</option>
-<option value="music">Music</option>
-<option value="comedy">Comedy</option>
-</select>
-<button onclick="scanTrending()" class="btn-amber" id="trendBtn"><i class="fa-solid fa-radar"></i> SCAN TRENDS</button>
-</div>
-<div id="trendResults" class="space-y-3"></div>
-</div>
-</div>
+        .leaflet-container { background: var(--bg-main) !important; }
+        .custom-scrollbar::-webkit-scrollbar { height: 5px; width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(249, 115, 22, 0.4); border-radius: 4px; }
+        
+        .custom-tooltip {
+            background: var(--tooltip-bg) !important; border: 1px solid var(--tooltip-border) !important;
+            color: var(--tooltip-text) !important; border-radius: 6px !important; padding: 4px 8px !important;
+            font-family: 'JetBrains Mono', monospace !important; font-size: 11px !important; z-index: 9999 !important;
+        }
+        .leaflet-top.leaflet-left { top: 85px !important; }
+        .audio-speaking { box-shadow: 0 0 15px rgba(249, 115, 22, 0.8); border-color: #f97316 !important; }
 
-<!-- AI RECREATE -->
-<div id="tab-recreate" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-wand-magic-sparkles text-2xl" style="color:#a855f7"></i>
-<h2 class="font-tech font-black text-lg" style="color:#a855f7">AI RECREATE</h2>
-</div>
-<div class="card mb-4">
-<label class="text-xs font-bold block mb-2" style="color:var(--muted)">PASTE URL VIDEO YANG INGIN DIRECREATE</label>
-<input type="text" id="recreateUrl" class="input-field mb-3" placeholder="https://youtube.com/watch?v=...">
-<label class="text-xs font-bold block mb-2" style="color:var(--muted)">ATAU DESKRIPSIKAN IDE KONTEN</label>
-<textarea id="recreateDesc" class="input-field mb-3" rows="3" placeholder="Contoh: Video tutorial masak nasi goreng yang sedang viral..."></textarea>
-<div class="flex gap-2 flex-wrap mb-3">
-<select id="recreateStyle" class="input-field" style="width:auto">
-<option value="twist">Twist Unik</option>
-<option value="parody">Parodi</option>
-<option value="remix">Remix</option>
-<option value="response">Response/React</option>
-<option value="educational">Edukasi</option>
-</select>
-<select id="recreateFormat" class="input-field" style="width:auto">
-<option value="shorts">Shorts (60s)</option>
-<option value="reels">Reels (90s)</option>
-<option value="long">Long Form (5min+)</option>
-</select>
-</div>
-<button onclick="recreateContent()" class="btn-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> GENERATE RECREATION PLAN</button>
-<div id="recreateResult" class="mt-4"></div>
-</div>
-</div>
+        .holo-tooltip-container { position: relative; cursor: pointer; }
+        .holo-tooltip {
+            position: absolute; top: 120%; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.8); box-shadow: 0 0 15px rgba(249, 115, 22, 0.6);
+            color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: bold;
+            font-family: 'JetBrains Mono', monospace; white-space: nowrap; opacity: 0; visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; pointer-events: none;
+        }
+        .holo-tooltip::before {
+            content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            border-width: 6px; border-style: solid; border-color: transparent transparent rgba(249, 115, 22, 0.8) transparent;
+        }
+        @media (hover: hover) and (pointer: fine) { .holo-tooltip-container:hover .holo-tooltip { opacity: 1; visibility: visible; top: 110%; } }
 
-<!-- ORIGINAL GEN -->
-<div id="tab-original" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-feather-pointed text-2xl" style="color:#ec4899"></i>
-<h2 class="font-tech font-black text-lg" style="color:#ec4899">ORIGINAL CONTENT GENERATOR</h2>
-</div>
-<div class="card mb-4">
-<label class="text-xs font-bold block mb-2" style="color:var(--muted)">TOPIC / NICHE</label>
-<input type="text" id="origTopic" class="input-field mb-3" placeholder="Contoh: Teknologi AI, Resep Indonesia, Travel Tips...">
-<div class="flex gap-2 flex-wrap mb-3">
-<select id="origType" class="input-field" style="width:auto">
-<option value="tutorial">Tutorial</option>
-<option value="review">Review</option>
-<option value="story">Storytelling</option>
-<option value="listicle">Listicle (Top 10)</option>
-<option value="comparison">Comparison</option>
-<option value="myth">Myth Busting</option>
-<option value="challenge">Challenge</option>
-</select>
-<select id="origAudience" class="input-field" style="width:auto">
-<option value="general">General</option>
-<option value="young">Young (18-25)</option>
-<option value="professional">Professional</option>
-<option value="kids">Kids/Family</option>
-</select>
-<select id="origTone" class="input-field" style="width:auto">
-<option value="casual">Casual</option>
-<option value="professional">Professional</option>
-<option value="humor">Humor</option>
-<option value="dramatic">Dramatic</option>
-<option value="energetic">Energetic</option>
-</select>
-</div>
-<button onclick="generateOriginal()" class="btn-pink"><i class="fa-solid fa-feather-pointed"></i> GENERATE ORIGINAL CONTENT</button>
-<div id="origResult" class="mt-4"></div>
-</div>
-</div>
+        #screensaverScreen { display: none; opacity: 0; }
+        @keyframes fadeWisdom { 0% { opacity: 0; transform: translateY(10px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+        .wisdom-active { animation: fadeWisdom 10s ease-in-out forwards; }
+        
+        @keyframes pulseWave { 0% { stroke-width: 4; stroke-opacity: 1; fill-opacity: 0.6; r: 6px; } 100% { stroke-width: 1; stroke-opacity: 0; fill-opacity: 0; r: 60px; } }
+        .pulse-epicenter { animation: pulseWave 1.8s infinite cubic-bezier(0.1, 0.8, 0.3, 1) !important; transform-origin: center; }
 
-<!-- AUTO POST -->
-<div id="tab-autopost" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-paper-plane text-2xl" style="color:#10b981"></i>
-<h2 class="font-tech font-black text-lg" style="color:#10b981">AUTO POST MANAGER</h2>
-</div>
-<div class="card mb-4">
-<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-<div class="card" style="background:rgba(255,0,0,.05);border-color:rgba(255,0,0,.2)">
-<div class="flex items-center justify-between mb-2">
-<div class="flex items-center gap-2"><i class="fa-brands fa-youtube text-xl" style="color:#ff0000"></i><span class="font-bold text-sm">YouTube Shorts</span></div>
-<label class="switch"><input type="checkbox" id="postYT" checked></label>
-</div>
-<p class="text-[10px]" style="color:var(--muted)">Auto-post ke YouTube Shorts</p>
-</div>
-<div class="card" style="background:rgba(236,72,153,.05);border-color:rgba(236,72,153,.2)">
-<div class="flex items-center justify-between mb-2">
-<div class="flex items-center gap-2"><i class="fa-brands fa-instagram text-xl" style="color:#ec4899"></i><span class="font-bold text-sm">Instagram Reels</span></div>
-<label class="switch"><input type="checkbox" id="postIG" checked></label>
-</div>
-<p class="text-[10px]" style="color:var(--muted)">Auto-post ke Reels</p>
-</div>
-<div class="card" style="background:rgba(24,119,242,.05);border-color:rgba(24,119,242,.2)">
-<div class="flex items-center justify-between mb-2">
-<div class="flex items-center gap-2"><i class="fa-brands fa-facebook text-xl" style="color:#1877f2"></i><span class="font-bold text-sm">Facebook</span></div>
-<label class="switch"><input type="checkbox" id="postFB" checked></label>
-</div>
-<p class="text-[10px]" style="color:var(--muted)">Auto-post ke Facebook</p>
-</div>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-<div>
-<label class="text-xs font-bold block mb-1" style="color:var(--muted)">BEST POSTING TIME</label>
-<select id="postTime" class="input-field">
-<option value="06:00">06:00 (Pagi)</option>
-<option value="12:00">12:00 (Siang)</option>
-<option value="17:00" selected>17:00 (Sore - Peak)</option>
-<option value="20:00">20:00 (Malam)</option>
-<option value="22:00">22:00 (Late Night)</option>
-</select>
-</div>
-<div>
-<label class="text-xs font-bold block mb-1" style="color:var(--muted)">FREQUENCY</label>
-<select id="postFreq" class="input-field">
-<option value="daily">Daily</option>
-<option value="2x">2x per day</option>
-<option value="3x">3x per day</option>
-<option value="weekly">Weekly</option>
-<option value="custom">Custom</option>
-</select>
-</div>
-</div>
-<button onclick="schedulePost()" class="btn-primary"><i class="fa-solid fa-calendar-check"></i> SETUP AUTO POST</button>
-<div id="postSchedule" class="mt-4 space-y-2"></div>
-</div>
-</div>
+        .formula-box { background: rgba(15, 23, 42, 0.85); border-left: 3px solid #f97316; padding: 6px 10px; border-radius: 0 8px 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #fdba74; }
 
-<!-- EDIT SUITE -->
-<div id="tab-editor" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-scissors text-2xl" style="color:#06b6d4"></i>
-<h2 class="font-tech font-black text-lg" style="color:#06b6d4">EDIT SUITE</h2>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-<div class="tool-card" onclick="openEditTool('trim')">
-<i class="fa-solid fa-cut icon-bg" style="color:#06b6d4"></i>
-<i class="fa-solid fa-cut text-xl mb-2" style="color:#06b6d4"></i>
-<h4 class="font-bold text-sm">Trim & Cut</h4>
-<p class="text-[10px]" style="color:var(--muted)">Potong video dengan presisi</p>
-</div>
-<div class="tool-card" onclick="openEditTool('merge')">
-<i class="fa-solid fa-object-group icon-bg" style="color:#a855f7"></i>
-<i class="fa-solid fa-object-group text-xl mb-2" style="color:#a855f7"></i>
-<h4 class="font-bold text-sm">Merge & Join</h4>
-<p class="text-[10px]" style="color:var(--muted)">Gabungkan multiple video</p>
-</div>
-<div class="tool-card" onclick="openEditTool('subtitle')">
-<i class="fa-solid fa-closed-captioning icon-bg" style="color:#f59e0b"></i>
-<i class="fa-solid fa-closed-captioning text-xl mb-2" style="color:#f59e0b"></i>
-<h4 class="font-bold text-sm">Subtitle AI</h4>
-<p class="text-[10px]" style="color:var(--muted)">Auto-generate subtitle</p>
-</div>
-<div class="tool-card" onclick="openEditTool('filter')">
-<i class="fa-solid fa-wand-magic icon-bg" style="color:#ec4899"></i>
-<i class="fa-solid fa-wand-magic text-xl mb-2" style="color:#ec4899"></i>
-<h4 class="font-bold text-sm">Filters & FX</h4>
-<p class="text-[10px]" style="color:var(--muted)">Color grading & effects</p>
-</div>
-<div class="tool-card" onclick="openEditTool('transition')">
-<i class="fa-solid fa-right-left icon-bg" style="color:#10b981"></i>
-<i class="fa-solid fa-right-left text-xl mb-2" style="color:#10b981"></i>
-<h4 class="font-bold text-sm">Transitions</h4>
-<p class="text-[10px]" style="color:var(--muted)">Smooth scene transitions</p>
-</div>
-<div class="tool-card" onclick="openEditTool('music')">
-<i class="fa-solid fa-music icon-bg" style="color:#06b6d4"></i>
-<i class="fa-solid fa-music text-xl mb-2" style="color:#06b6d4"></i>
-<h4 class="font-bold text-sm">Music Sync</h4>
-<p class="text-[10px]" style="color:var(--muted)">Auto-sync dengan musik</p>
-</div>
-<div class="tool-card" onclick="openEditTool('thumbnail')">
-<i class="fa-solid fa-image icon-bg" style="color:#a855f7"></i>
-<i class="fa-solid fa-image text-xl mb-2" style="color:#a855f7"></i>
-<h4 class="font-bold text-sm">Thumbnail AI</h4>
-<p class="text-[10px]" style="color:var(--muted)">Generate thumbnail clickbait</p>
-</div>
-<div class="tool-card" onclick="openEditTool('compress')">
-<i class="fa-solid fa-file-zipper icon-bg" style="color:#f59e0b"></i>
-<i class="fa-solid fa-file-zipper text-xl mb-2" style="color:#f59e0b"></i>
-<h4 class="font-bold text-sm">Compress</h4>
-<p class="text-[10px]" style="color:var(--muted)">Optimize file size</p>
-</div>
-</div>
-<div id="editToolResult" class="card hidden-ui"></div>
-</div>
+        /* CREATOR UI ANIMATIONS */
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes glowPulse { 0% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.4); border-color: rgba(249, 115, 22, 0.6); } 50% { box-shadow: 0 0 25px rgba(249, 115, 22, 0.9); border-color: rgba(249, 115, 22, 1); } 100% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.4); border-color: rgba(249, 115, 22, 0.6); } }
+        
+        .anim-slide-up { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+        .anim-glow-avatar { animation: glowPulse 2.5s infinite ease-in-out; }
+    </style>
+</head>
+<body id="appBody" class="theme-dark bg-[var(--bg-main)] text-[var(--text-main)] p-3 md:p-5 min-h-screen flex flex-col justify-between overflow-x-hidden relative pb-28">
 
-<!-- SCRIPT AI -->
-<div id="tab-script" class="hidden-ui">
-<div class="flex items-center gap-2 mb-4">
-<i class="fa-solid fa-scroll text-2xl" style="color:#f59e0b"></i>
-<h2 class="font-tech font-black text-lg" style="color:#f59e0b">AI SCRIPT WRITER</h2>
-</div>
-<div class="card mb-4">
-<label class="text-xs font-bold block mb-2" style="color:var(--muted)">TOPIC VIDEO</label>
-<input type="text" id="scriptTopic" class="input-field mb-3" placeholder="Contoh: 5 Tips Hemat Listrik, Review iPhone 16...">
-<div class="flex gap-2 flex-wrap mb-3">
-<select id="scriptLength" class="input-field" style="width:auto">
-<option value="30s">30s (Shorts)</option>
-<option value="60s" selected>60s (Shorts)</option>
-<option value="90s">90s (Reels)</option>
-<option value="5min">5 min (Long)</option>
-<option value="10min">10 min (Long)</option>
-</select>
-<select id="scriptLang" class="input-field" style="width:auto">
-<option value="id" selected>Indonesia</option>
-<option value="en">English</option>
-<option value="mixed">Mixed ID/EN</option>
-</select>
-</div>
-<button onclick="generateScript()" class="btn-amber"><i class="fa-solid fa-scroll"></i> WRITE SCRIPT</button>
-<div id="scriptResult" class="mt-4"></div>
-</div>
-</div>
+    <!-- MAIN DASHBOARD INTERFACE -->
+    <div id="mainDashboardInterface" class="w-full flex flex-col justify-between flex-1 gap-4">
+        
+        <!-- HEADER SECTION -->
+        <header class="w-full bg-[var(--bg-header)] backdrop-blur-md p-4 md:p-5 rounded-2xl border-2 border-[var(--border-color)] flex flex-col xl:flex-row justify-between items-center gap-4 shadow-xl">
+            <div class="flex items-center gap-4 w-full xl:w-auto min-w-0 flex-1">
+                <div class="p-3 bg-slate-950 rounded-xl border border-orange-500/60 shrink-0 shadow-inner group hover:border-orange-400 transition-colors">
+                    <i class="fa-solid fa-shield-halved text-orange-500 text-3xl md:text-4xl animate-pulse"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="bg-orange-950/80 text-orange-400 border border-orange-500/50 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase tracking-wider">BNPB PUSDALOPS PRO</span>
+                        <span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase tracking-wider">Satelit Sentinel & InaTEWS</span>
+                    </div>
+                    <h1 id="mainAppTitle" class="font-tech text-lg md:text-xl lg:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-slate-100 to-orange-400 leading-tight uppercase mt-1">
+                        SISTEM INFORMASI KEBENCANAAN NASIONAL TERPADU
+                    </h1>
+                    <p class="text-xs font-mono text-[var(--text-muted)] mt-1 uppercase tracking-wider flex items-center gap-2 font-bold">
+                        <span id="sync-status-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-bounce"></span> 
+                        <span id="sync-status-text">Integrasi Telemetri Multi-Bahaya Real-Time (60s Auto-Sync)</span>
+                    </p>
+                </div>
+            </div>
 
-<!-- LIBRARY -->
-<div id="tab-library" class="hidden-ui">
-<div class="flex items-center justify-between mb-4">
-<div class="flex items-center gap-2">
-<i class="fa-solid fa-folder-open text-2xl" style="color:#a855f7"></i>
-<h2 class="font-tech font-black text-lg" style="color:#a855f7">CONTENT LIBRARY</h2>
-</div>
-<button onclick="exportLibrary()" class="btn-outline"><i class="fa-solid fa-download"></i> EXPORT</button>
-</div>
-<div id="libraryContent" class="space-y-3"></div>
-</div>
+            <div class="flex items-center justify-center bg-slate-950 border border-orange-500/40 px-4 py-2 rounded-xl shadow-lg shrink-0 my-1 xl:my-0">
+                <i class="fa-regular fa-clock text-orange-400 animate-pulse text-xl mr-3"></i>
+                <div class="flex flex-col text-left">
+                    <span id="topDashDate" class="text-[10px] font-bold text-slate-400 font-mono tracking-widest uppercase">Memuat Hari...</span>
+                    <span id="topDashTime" class="text-base md:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300 font-tech tracking-widest">00:00:00</span>
+                </div>
+            </div>
 
-</section>
-</div>
-</div>
+            <div class="flex flex-col md:flex-row items-center gap-3 w-full xl:w-auto justify-end flex-1">
+                <div class="grid grid-cols-3 gap-2 text-center w-full md:w-auto shrink-0">
+                    <div class="px-2.5 py-1.5 bg-slate-950/60 border border-[var(--border-color)] rounded-xl min-w-[90px] holo-tooltip-container">
+                        <div class="text-[10px] font-black text-[var(--text-muted)] font-tech uppercase">STATUS SIAGA</div>
+                        <div id="top-siaga-val" class="text-xs md:text-sm font-tech font-black text-rose-400 mt-0.5">DARURAT II</div>
+                        <div class="holo-tooltip"><i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Tanggap Darurat Bencana Hidrometeorologi & Karhutla</div>
+                    </div>
+                    <div class="px-2.5 py-1.5 bg-slate-950/60 border border-[var(--border-color)] rounded-xl min-w-[90px] holo-tooltip-container">
+                        <div class="text-[10px] font-black text-[var(--text-muted)] font-tech uppercase">TITIK PANAS</div>
+                        <div id="top-hotspot-val" class="text-xs md:text-sm font-tech font-black text-amber-400 mt-0.5">27.642 Ha</div>
+                        <div class="holo-tooltip"><i class="fa-solid fa-fire text-amber-400"></i> Akumulasi Luas Karhutla Riau, Sumsel, Kalteng, Kalsel</div>
+                    </div>
+                    <div class="px-2.5 py-1.5 bg-slate-950/60 border border-[var(--border-color)] rounded-xl min-w-[90px] holo-tooltip-container">
+                        <div class="text-[10px] font-black text-[var(--text-muted)] font-tech uppercase">INDEKS IKBN</div>
+                        <div id="top-ikbn-val" class="text-xs md:text-sm font-tech font-black text-emerald-400 mt-0.5">0.84 (TANGGUH)</div>
+                        <div class="holo-tooltip"><i class="fa-solid fa-chart-line text-emerald-400"></i> Indeks Ketahanan Bencana Nasional [0.0 - 1.0]</div>
+                    </div>
+                </div>
 
-<!-- FOOTER -->
-<footer class="foot">
-<span>AI Video Editor Pro v2.0 &copy; 2026 by Mohamad Hartadi</span>
-<div class="flex gap-3">
-<a href="https://www.facebook.com/m.hartadi" target="_blank" style="color:var(--muted)">FB</a>
-<a href="https://newbieonline7.blogspot.com/" target="_blank" style="color:var(--muted)">Blog</a>
-<a href="https://wa.me/6282231036047" target="_blank" style="color:var(--muted)">WA</a>
-</div>
-</footer>
+                <div class="flex flex-col items-end gap-1.5 w-full md:w-auto">
+                    <div class="flex flex-wrap items-center gap-1.5 w-full justify-stretch sm:justify-end">
+                        <button type="button" onclick="openMitigasiModal()" class="bg-orange-950 text-orange-300 border border-orange-500/60 text-xs font-mono font-bold px-3 py-1.5 rounded-lg hover:bg-orange-900 transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+                            <i class="fa-solid fa-sliders"></i> <span>SIMULATOR MITIGASI</span>
+                        </button>
+                        <button type="button" onclick="openPolicyBriefModal()" class="bg-amber-950 text-amber-300 border border-amber-500/60 text-xs font-mono font-bold px-3 py-1.5 rounded-lg hover:bg-amber-900 transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+                            <i class="fa-solid fa-book-journal-whills"></i> <span>SOP & POLICY</span>
+                        </button>
+                        <button type="button" onclick="openRawDataModal()" class="bg-cyan-950 text-cyan-300 border border-cyan-500/60 text-xs font-mono font-bold px-3 py-1.5 rounded-lg hover:bg-cyan-900 transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+                            <i class="fa-solid fa-database"></i> <span>DATA BNPB</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 w-full justify-stretch sm:justify-end">
+                        <button type="button" onclick="openCreatorModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-mono font-bold px-2.5 py-1 rounded border border-slate-700 flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-user-gear text-orange-400"></i> <span>DEVELOPER</span>
+                        </button>
+                        <button type="button" onclick="toggleThemeInterface()" class="bg-slate-950 border border-slate-700 text-[11px] font-mono font-bold px-2.5 py-1 rounded text-slate-300 hover:bg-slate-900 flex items-center gap-1 cursor-pointer">
+                            <i id="themeIcon" class="fa-solid fa-moon"></i> <span id="themeText">DARK</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-<!-- MODAL -->
-<div id="modal" class="modal-overlay hidden-ui" onclick="closeModal(event)">
-<div class="modal-box" onclick="event.stopPropagation()">
-<div class="flex justify-between items-center mb-4">
-<h3 id="modalTitle" class="font-tech font-bold text-lg" style="color:#06b6d4"></h3>
-<button onclick="document.getElementById('modal').classList.add('hidden-ui')" class="text-slate-400 hover:text-red-400 text-2xl">&times;</button>
-</div>
-<div id="modalContent"></div>
-</div>
-</div>
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full relative">
+            <section class="lg:col-span-3 bg-[var(--bg-card)] p-4 rounded-2xl border-2 border-slate-800 flex flex-col gap-3.5 h-full shadow-lg">
+                <div class="flex justify-between items-center border-b border-orange-900/50 pb-2">
+                    <h2 class="font-tech text-sm md:text-base font-black text-orange-400 flex items-center gap-2 uppercase tracking-wider">
+                        <i class="fa-solid fa-chart-pie text-orange-500"></i> Dampak Nasional
+                    </h2>
+                    <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">1 JAN - 19 AGS</span>
+                </div>
+                
+                <div class="space-y-3 overflow-y-auto max-h-[640px] pr-1 custom-scrollbar">
+                    <div class="p-3 bg-slate-900/60 rounded-xl border border-l-4 border-rose-500 hover:bg-slate-900 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-tech text-xs font-black text-rose-400">1. KORBAN JIWA NASIONAL</span>
+                            <i class="fa-solid fa-person-falling-burst text-rose-400 text-sm"></i>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center mt-2 font-mono">
+                            <div class="bg-slate-950 p-1.5 rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block">MENINGGAL</span>
+                                <strong class="text-rose-400 text-sm font-tech">309</strong>
+                            </div>
+                            <div class="bg-slate-950 p-1.5 rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block">HILANG</span>
+                                <strong class="text-amber-400 text-sm font-tech">13</strong>
+                            </div>
+                            <div class="bg-slate-950 p-1.5 rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block">LUKA-LUKA</span>
+                                <strong class="text-yellow-400 text-sm font-tech">542</strong>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-cyan-300 font-mono mt-2 font-bold"><i class="fa-solid fa-person-walking-luggage mr-1"></i> Mengungsi: 3.703.811 Jiwa</p>
+                    </div>
 
-<script>
-// STATE
-let stats={trending:0,recreated:0,original:0,posted:0,timeSaved:0};
-let contentLibrary=[];
-let trendingData=[];
-let postSchedule=[];
+                    <div class="p-3 bg-slate-900/60 rounded-xl border border-l-4 border-amber-500 hover:bg-slate-900 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-tech text-xs font-black text-amber-400">2. KERUSAKAN FISIK</span>
+                            <i class="fa-solid fa-house-chimney-crack text-amber-500 text-sm"></i>
+                        </div>
+                        <div class="space-y-1.5 text-xs font-mono mt-1 text-slate-300">
+                            <div class="flex justify-between border-b border-slate-800 pb-1"><span>Rumah Rusak Berat (RB):</span><b class="text-rose-400">3.986 Unit</b></div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1"><span>Rumah Rusak Sedang (RS):</span><b class="text-amber-400">3.884 Unit</b></div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1"><span>Rumah Rusak Ringan (RR):</span><b class="text-yellow-400">17.013 Unit</b></div>
+                            <div class="flex justify-between pt-0.5 font-bold text-white"><span>Fasilitas Umum Rusak:</span><b class="text-cyan-400">1.034 Unit</b></div>
+                        </div>
+                    </div>
 
-// INIT
-document.addEventListener('DOMContentLoaded',()=>{
-setTimeout(()=>{document.getElementById('loader').style.display='none'},1200);
-loadData();renderChecklist();updateStats();renderLibrary();
-});
+                    <div class="p-3 bg-slate-900/60 rounded-xl border border-l-4 border-emerald-500 hover:bg-slate-900 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-tech text-xs font-black text-emerald-400">3. FORMULA RISIKO (UNISDR)</span>
+                            <i class="fa-solid fa-calculator text-emerald-400 text-sm"></i>
+                        </div>
+                        <p class="text-xs text-[var(--text-main)] leading-relaxed mb-2">Indeks risiko bencana diformulasikan:</p>
+                        <div class="formula-box">Risk = (Hazard · Vulnerability) / Capacity</div>
+                        <span class="text-[10px] text-slate-400 block mt-1 italic">H = Intensitas/Magnitudo; V = Populasi Rentan; C = Kesiapsiagaan</span>
+                    </div>
 
-// TABS
-function switchTab(tabId,btn){
-document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add('hidden-ui'));
-document.getElementById('tab-'+tabId)?.classList.remove('hidden-ui');
-document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-if(btn)btn.classList.add('active');
-}
+                    <div class="p-3 bg-slate-900/60 rounded-xl border border-l-4 border-purple-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <span class="font-tech text-xs font-black text-purple-400 uppercase">4. KEDARURATAN AKTIF</span>
+                                <span class="block text-[9px] text-slate-400 font-mono">Klik lokasi untuk sinkronisasi peta</span>
+                            </div>
+                            <i class="fa-solid fa-tower-broadcast text-purple-400 text-sm animate-pulse"></i>
+                        </div>
+                        <div id="bnpbFeedContainer" class="space-y-2 max-h-[175px] overflow-y-auto custom-scrollbar pr-1"></div>
+                    </div>
+                </div>
+            </section>
 
-// CHECKLIST
-const checklistItems=[
-{text:'Scan trending topics dengan AI Trending Research',done:false},
-{text:'Pilih ide dan recreate dengan twist unik',done:false},
-{text:'Generate script dengan Script AI Writer',done:false},
-{text:'Generate storyboard dan shotlist original',done:false},
-{text:'Edit dengan Edit Suite (trim, subtitle, filter)',done:false},
-{text:'Setup auto-post ke YouTube, Reels, Facebook',done:false}
-];
-function renderChecklist(){
-const c=document.getElementById('checklist');
-c.innerHTML=checklistItems.map((item,i)=>
-`<div class="checklist-item"><div class="check-icon ${item.done?'done':''}" onclick="toggleCheck(${i})">${item.done?'<i class=\"fa-solid fa-check text-[10px]\"></i>':''}</div><div class="flex-1"><p class="text-xs ${item.done?'line-through opacity-50':''}" style="color:var(--text)">${item.text}</p></div></div>`
-).join('');
-}
-function toggleCheck(i){checklistItems[i].done=!checklistItems[i].done;renderChecklist();saveData();}
+            <section class="lg:col-span-6 flex flex-col gap-4">
+                
+                <div id="mapFullscreenWrapper" class="w-full aspect-[16/10] relative rounded-2xl overflow-hidden border-2 border-[var(--border-color)] bg-slate-950 transition-all z-20 shadow-xl">
+                    
+                    <!-- TOP LEFT: FULLSCREEN & SEARCH -->
+                    <div class="absolute top-3 left-3 z-[75] flex items-center gap-2 pointer-events-auto transition-opacity duration-300" id="mapTopLeftControls">
+                        <button type="button" onclick="toggleMapFullscreen()" class="bg-slate-950/90 hover:bg-orange-900 border border-orange-500/50 text-orange-400 hover:text-white p-2 rounded-lg shadow-lg flex items-center justify-center w-8 h-8 shrink-0 cursor-pointer" title="Layar Penuh Peta">
+                            <i id="fullscreenIcon" class="fa-solid fa-expand text-xs"></i>
+                        </button>
+                        <button type="button" onclick="toggleMapUI()" class="bg-slate-950/90 hover:bg-orange-900 border border-orange-500/50 text-orange-400 hover:text-white p-2 rounded-lg shadow-lg flex items-center justify-center w-8 h-8 shrink-0 cursor-pointer" title="Sembunyikan UI Peta">
+                            <i id="toggleMapUIIcon" class="fa-solid fa-eye-slash text-xs"></i>
+                        </button>
+                        <div id="mapSearchBar" class="flex items-center bg-slate-950/90 border border-orange-500/50 rounded-lg shadow-lg overflow-hidden w-40 sm:w-56 transition-opacity duration-300">
+                            <input type="text" id="mapSearchInput" placeholder="Cari sesar, wilayah, bencana..." class="w-full bg-transparent text-white text-xs px-2.5 py-1.5 outline-none font-sans" onkeydown="if(event.key==='Enter') searchMapLocation()">
+                            <button onclick="searchMapLocation()" class="px-2.5 py-1.5 text-orange-400 hover:text-white bg-slate-900 border-l border-orange-500/50 shrink-0 cursor-pointer"><i class="fa-solid fa-magnifying-glass text-xs"></i></button>
+                        </div>
+                    </div>
 
-// TRENDING
-async function scanTrending(){
-const platform=document.getElementById('trendPlatform').value;
-const category=document.getElementById('trendCategory').value;
-const btn=document.getElementById('trendBtn');
-btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> SCANNING...';
-btn.disabled=true;
-// Simulate AI scan
-await new Promise(r=>setTimeout(r,1500));
-const topics=generateTrendingTopics(platform,category);
-trendingData=topics;
-stats.trending=topics.length;
-updateStats();saveData();
-const c=document.getElementById('trendResults');
-c.innerHTML=topics.map((t,i)=>
-`<div class="trend-card fade-in">
-<div class="flex justify-between items-start mb-2">
-<div><h4 class="font-bold text-sm" style="color:var(--text)">${t.title}</h4><p class="text-[10px] mt-1" style="color:var(--muted)">${t.desc}</p></div>
-<span class="badge ${t.viral>80?'badge-pink':t.viral>50?'badge-amber':'badge-cyan'}"><i class="fa-solid fa-fire"></i> ${t.viral}%</span>
-</div>
-<div class="flex items-center gap-2 mt-3">
-<span class="badge badge-cyan"><i class="fa-solid fa-eye"></i> ${t.views}</span>
-<span class="badge badge-purple"><i class="fa-solid fa-heart"></i> ${t.likes}</span>
-<span class="badge badge-emerald"><i class="fa-solid fa-share"></i> ${t.shares}</span>
-<button onclick="useTrend(${i})" class="btn-primary text-[10px] py-1 px-3">USE THIS</button>
-</div>
-</div>`
-).join('');
-btn.innerHTML='<i class="fa-solid fa-radar"></i> RE-SCAN';
-btn.disabled=false;
-}
+                    <!-- TOP CENTER CLUSTER: PETA GIS / RADAR CUACA & BASEMAP SELECTOR -->
+                    <div id="globalMapToggleContainer" class="absolute top-3 left-1/2 transform -translate-x-1/2 z-[75] flex flex-col items-center gap-1.5 pointer-events-auto transition-opacity duration-300 w-max">
+                        <div class="flex rounded-lg bg-slate-950/90 p-1 border border-orange-500/50 text-xs font-mono font-black shadow-lg">
+                            <button onclick="toggleMapWeatherFlip('map')" id="btnViewMap" class="px-3 py-1 rounded-md bg-orange-600 text-white transition-all cursor-pointer shadow-inner">PETA GIS</button>
+                            <button onclick="toggleMapWeatherFlip('weather')" id="btnViewWeather" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition-all cursor-pointer">RADAR CUACA</button>
+                        </div>
+                        <div id="basemapSelectorGroup" class="flex rounded-lg bg-slate-950/90 p-1 border border-orange-500/50 text-[10px] font-mono font-black shadow-lg">
+                            <button onclick="switchBaseMapLayer('street')" id="mapBtn-street" class="px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer">STREET</button>
+                            <button onclick="switchBaseMapLayer('terrain')" id="mapBtn-terrain" class="px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer">TOPO 3D</button>
+                            <button onclick="switchBaseMapLayer('satellite')" id="mapBtn-satellite" class="px-2 py-1 rounded bg-orange-600 text-white font-bold cursor-pointer shadow-inner">SATELIT</button>
+                        </div>
+                    </div>
 
-function generateTrendingTopics(platform,category){
-const templates={
-entertainment:['Drama selebriti terbaru 2026','Behind the scene film box office','Challenge dance viral terbaru'],
-education:['5 fakta sains yang jarang diketahui','Belajar matematika dalam 60 detik','Sejarah tersembunyi dunia'],
-tech:['AI tools wajib untuk content creator','Review gadget termurah 2026','Tips coding untuk pemula'],
-gaming:['Game mobile terbaik 2026','E-sport tournament highlight','Speedrun world record baru'],
-food:['Resep viral 60 detik','Street food terenak di Indonesia','Hack masak untuk pemula'],
-travel:['Hidden gem destinasi Indonesia','Tips hemat traveling 2026','Solo travel guide aman'],
-lifestyle:['Morning routine produktif','Skincare routine budget friendly','Tips organize kamar kos'],
-sports:['Highlight pertandingan terakhir','Olahraga untuk pemula','Nutrisi atlet profesional'],
-music:['Lagu viral TikTok 2026','Cover lagu terpopuler','Tutorial alat musik'],
-comedy:['Stand up comedy terbaru','Prank viral terlucu','Reaction komedi terbaik']
-};
-const cats=category==='all'?Object.keys(templates):[category];
-let results=[];
-cats.forEach(cat=>{
-const items=templates[cat]||templates.entertainment;
-items.forEach((item,i)=>{
-results.push({
-title:item,
-desc:`Kategori: ${cat} | Platform: ${platform==='all'?'Multi':platform}`,
-viral:Math.floor(Math.random()*50)+40,
-views:(Math.random()*5+0.5).toFixed(1)+'M',
-likes:(Math.random()*500+50).toFixed(0)+'K',
-shares:(Math.random()*100+10).toFixed(0)+'K',
-category:cat
-});
-});
-});
-return results.slice(0,8);
-}
+                    <div class="flip-container w-full h-full absolute inset-0 z-10 overflow-hidden" id="mapWeatherFlipper">
+                        <div class="flip-inner w-full h-full">
+                            
+                            <div class="flip-front w-full h-full bg-slate-950 relative pointer-events-auto" id="frontMapHolder">
+                                <div id="map" class="w-full h-full z-10"></div>
+                                
+                                <div id="mapSpecificUI" class="transition-opacity duration-300 z-20 absolute inset-0 pointer-events-none">
+                                    <div id="mapLayerControlBox" class="absolute top-14 left-3 z-[65] pointer-events-auto bg-slate-950/95 backdrop-blur-md p-2 rounded-xl border border-orange-500/50 shadow-2xl w-48 sm:w-56 transition-all mt-4">
+                                        <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1.5 cursor-pointer select-none" onclick="toggleLayerBoxCollapse()">
+                                            <span class="text-[10px] font-mono font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-orange-400"></i> Layer Kebencanaan</span>
+                                            <i id="layerBoxChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
+                                        </div>
+                                        <div id="mapLayerButtonsList" class="flex flex-col gap-1 text-[11px] font-mono transition-all">
+                                            <button type="button" onclick="toggleGisLayer('karhutla')" id="layerBtn-karhutla" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-red-400 text-red-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-fire text-red-500"></i> Karhutla</span> <span id="chk-karhutla" class="bg-red-950 border border-red-500/60 text-red-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                            <button type="button" onclick="toggleGisLayer('gempa')" id="layerBtn-gempa" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-orange-400 text-orange-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-house-crack text-orange-500"></i> Gempa Bumi</span> <span id="chk-gempa" class="bg-orange-950 border border-orange-500/60 text-orange-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                            <button type="button" onclick="toggleGisLayer('kekeringan')" id="layerBtn-kekeringan" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-yellow-400 text-yellow-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-droplet-slash text-yellow-500"></i> Kekeringan</span> <span id="chk-kekeringan" class="bg-yellow-950 border border-yellow-500/60 text-yellow-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                            <button type="button" onclick="toggleGisLayer('sesar')" id="layerBtn-sesar" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-purple-400 text-purple-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-wave-square text-purple-400"></i> Sesar Aktif</span> <span id="chk-sesar" class="bg-purple-950 border border-purple-500/60 text-purple-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                            <div class="border-t border-slate-800 my-0.5"></div>
+                                            <button type="button" onclick="toggleGisLayer('longsor')" id="layerBtn-longsor" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-violet-400 text-violet-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-hill-rockslide text-violet-500"></i> Rawan Longsor</span> <span id="chk-longsor" class="bg-violet-950 border border-violet-500/60 text-violet-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                            <button type="button" onclick="toggleGisLayer('likuifaksi')" id="layerBtn-likuifaksi" class="px-2 py-1 bg-slate-900/90 border border-slate-700 hover:border-cyan-400 text-cyan-300 rounded text-[10px] flex items-center justify-between transition-colors cursor-pointer shadow-sm"><span class="flex items-center gap-1"><i class="fa-solid fa-water text-cyan-500"></i> Indeks Likuifaksi</span> <span id="chk-likuifaksi" class="bg-cyan-950 border border-cyan-500/60 text-cyan-300 px-1.5 py-0.2 rounded text-[9px] font-bold">ON</span></button>
+                                        </div>
+                                    </div>
+                                    <div class="absolute bottom-3 left-3 pointer-events-auto">
+                                        <div class="text-[11px] font-bold text-white bg-slate-950/90 px-3 py-1 rounded-lg border border-slate-700 font-tech tracking-wider shadow-md">
+                                            MONITORING: <span id="focused-location" class="text-orange-400">INDONESIA MULTI-HAZARD</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-function useTrend(i){
-const t=trendingData[i];
-document.getElementById('recreateDesc').value=t.title+' - '+t.desc;
-switchTab('recreate',document.querySelector('[onclick*=recreate]'));
-}
+                            <div class="flip-back w-full h-full bg-slate-950 relative border-2 border-orange-500 overflow-hidden pointer-events-auto" id="backWeatherHolder">
+                                <iframe id="dashboardWeatherIframe" class="absolute inset-0 w-full h-full block m-0 p-0" style="border: none;" src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=radar&product=radar&level=surface&lat=-2.5&lon=118.0" frameborder="0" allowfullscreen></iframe>
+                                <div id="weatherSpecificUI" class="transition-opacity duration-300 z-20 absolute inset-0 pointer-events-none">
+                                    <div class="absolute bottom-3 left-3 pointer-events-none">
+                                        <div class="text-xs font-bold text-white bg-slate-950/90 px-3 py-1.5 rounded-lg border border-orange-400 font-tech tracking-wider shadow-md"><i class="fa-solid fa-cloud-bolt text-amber-400 animate-pulse"></i> RADAR CUACA & KLIMATOLOGI ECMWF</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-// RECREATE
-async function recreateContent(){
-const url=document.getElementById('recreateUrl').value.trim();
-const desc=document.getElementById('recreateDesc').value.trim();
-if(!url&&!desc)return alert('Isi URL atau deskripsi video!');
-const btn=event.target;
-btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> GENERATING...';
-btn.disabled=true;
-await new Promise(r=>setTimeout(r,2000));
-const style=document.getElementById('recreateStyle').value;
-const format=document.getElementById('recreateFormat').value;
-const plan=generateRecreatePlan(desc||url,style,format);
-stats.recreated++;updateStats();saveData();
-contentLibrary.push({type:'recreate',title:desc||url,data:plan,date:new Date().toISOString()});
-saveData();
-document.getElementById('recreateResult').innerHTML=
-`<div class="card fade-in">
-<h4 class="font-tech font-bold text-sm mb-3" style="color:#a855f7"><i class="fa-solid fa-wand-magic-sparkles"></i> RECREATION PLAN</h4>
-<div class="space-y-3">
-<div><span class="badge badge-purple">HOOK (0-3s)</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hook}</p></div>
-<div><span class="badge badge-cyan">TWIST IDEA</span><p class="text-xs mt-1" style="color:var(--text)">${plan.twist}</p></div>
-<div><span class="badge badge-amber">STRUCTURE</span><p class="text-xs mt-1 mt-2" style="color:var(--text)">${plan.structure}</p></div>
-<div><span class="badge badge-pink">HASHTAGS</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hashtags}</p></div>
-<div><span class="badge badge-emerald">DIFFERENTIATOR</span><p class="text-xs mt-1" style="color:var(--text)">${plan.diff}</p></div>
-</div>
-<button onclick="saveToLibrary('recreate','${desc||url}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
-</div>`;
-btn.innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i> GENERATE RECREATION PLAN';
-btn.disabled=false;
-}
+                <div class="bg-[var(--bg-card)] p-4 rounded-2xl border-2 border-slate-800 shadow-lg relative z-10">
+                    <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 mb-3 gap-2">
+                        <h2 class="font-tech text-xs md:text-sm font-black text-orange-400 flex items-center gap-2 uppercase tracking-wider"><i class="fa-solid fa-chart-line"></i> Analisis Statistik Kebencanaan</h2>
+                        <div class="flex gap-1.5 text-[11px] font-mono">
+                            <button type="button" onclick="switchChartTab('projection')" id="tabBtn-projection" class="px-2.5 py-1 rounded bg-orange-700 text-white font-bold transition-all cursor-pointer">TREN RISIKO 2024-2030</button>
+                            <button type="button" onclick="switchChartTab('damage')" id="tabBtn-damage" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer">KOMPOSISI BENCANA</button>
+                            <button type="button" onclick="switchChartTab('infrastructure')" id="tabBtn-infrastructure" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer">KERUSAKAN FISIK</button>
+                        </div>
+                    </div>
+                    <div id="chartContainer-projection" class="w-full h-[220px]"><canvas id="projectionChart"></canvas></div>
+                    <div id="chartContainer-damage" class="w-full h-[220px] hidden"><canvas id="damageChart"></canvas></div>
+                    <div id="chartContainer-infrastructure" class="w-full h-[220px] hidden"><canvas id="infrastructureChart"></canvas></div>
+                </div>
+            </section>
 
-function generateRecreatePlan(content,style,format){
-const twists={
-twist:'Ubah angle cerita: jika original membahas kelebihan, versi kamu bahas kekurangan atau sisi jarang diketahui',
-parody:'Buat versi komedi/satire dengan elemen budaya lokal Indonesia',
-remix:'Gabungkan 2-3 tren menjadi satu konten baru yang fresh',
-response:'Berikan opini pribadi atau faktual dengan data pendukung',
-educational:'Tambahkan edukasi: jelaskan "mengapa" dan "bagaimana" dengan visual infografis'
-};
-const hooks=['Tunggu dulu! Semua orang salah soal ini...','3 hal yang tidak ada yang kasih tahu tentang...','Ini rahasia yang disembunyikan industri...','Saya coba sendiri dan hasilnya...'];
-return{
-hook:hooks[Math.floor(Math.random()*hooks.length)],
-twist:twists[style]||twists.twist,
-structure:`1. Hook (3s): ${hooks[Math.floor(Math.random()*hooks.length)]}\n2. Context (10s): Jelaskan latar belakang\n3. Main Content (30s): ${style==='long'?'Deep dive dengan 3-5 poin':'1-2 poin utama dengan visual'}\n4. CTA (5s): Like, follow, comment untuk part 2`,
-hashtags:'#viral #trending #fyp #foryou #indonesia #contentcreator #'+style+' #'+format,
-diff:`Originality score: ${Math.floor(Math.random()*20)+75}%. Konten kamu unik karena: angle berbeda, nuansa lokal, dan value tambahan edukasi.`
-};
-}
+            <section class="lg:col-span-3 bg-[var(--bg-card)] p-3.5 rounded-2xl border-2 border-slate-800 flex flex-col gap-3 h-full shadow-lg">
+                <div>
+                    <div class="flex justify-between items-center border-b border-orange-900/50 pb-1.5 mb-2">
+                        <h2 class="font-tech text-xs sm:text-sm font-black text-orange-400 flex items-center gap-1.5 uppercase tracking-wider"><i class="fa-solid fa-sliders"></i> Simulator Mitigasi</h2>
+                        <span id="activeScenarioLabel" class="text-[9px] font-mono text-orange-300 bg-orange-950 px-2 py-0.5 rounded border border-orange-600/60 font-bold uppercase">Mitigasi Siaga</span>
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-[10px] font-bold text-slate-300 font-mono mb-1 uppercase">Pilih Skenario Kebijakan:</label>
+                        <select id="scenarioPresetSelect" onchange="applyScenarioPreset()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-orange-500 font-mono">
+                            <option value="siaga">Skenario 1: Mitigasi Siaga Darurat (Optimal)</option>
+                            <option value="standar">Skenario 2: Standar Response Operasional Normal</option>
+                            <option value="darurat">Skenario 3: Tanggap Darurat Skala Besar</option>
+                            <option value="custom">Skenario 4: Custom Parametrik Manual</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 text-[11px] font-mono">
+                        <div>
+                            <div class="flex justify-between font-bold text-orange-400 mb-0.5"><span><i class="fa-solid fa-money-bill-transfer"></i> ANGGARAN & LOGISTIK</span><span id="lbl-anggaran" class="text-white">Rp 8.5 Triliun</span></div>
+                            <input type="range" id="slider-anggaran" min="1" max="20" value="8" oninput="onSliderChange()" class="w-full accent-orange-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold text-cyan-400 mb-0.5"><span><i class="fa-solid fa-stopwatch"></i> EARLY WARNING RESPONSE</span><span id="lbl-response" class="text-white">15 Menit</span></div>
+                            <input type="range" id="slider-response" min="5" max="60" value="15" oninput="onSliderChange()" class="w-full accent-cyan-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold text-emerald-400 mb-0.5"><span><i class="fa-solid fa-tents"></i> KAPASITAS SHELTER</span><span id="lbl-shelter" class="text-white">80% (Siap)</span></div>
+                            <input type="range" id="slider-shelter" min="10" max="100" value="80" oninput="onSliderChange()" class="w-full accent-emerald-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold text-purple-400 mb-0.5"><span><i class="fa-solid fa-helicopter"></i> WATER BOMBING / REBOISASI</span><span id="lbl-reboisasi" class="text-white">75% (Aktif)</span></div>
+                            <input type="range" id="slider-reboisasi" min="0" max="100" value="75" oninput="onSliderChange()" class="w-full accent-purple-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                    </div>
+                </div>
 
-// ORIGINAL GEN
-async function generateOriginal(){
-const topic=document.getElementById('origTopic').value.trim();
-if(!topic)return alert('Isi topic terlebih dahulu!');
-const btn=event.target;
-btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> GENERATING...';
-btn.disabled=true;
-await new Promise(r=>setTimeout(r,2000));
-const type=document.getElementById('origType').value;
-const tone=document.getElementById('origTone').value;
-const plan=generateOriginalPlan(topic,type,tone);
-stats.original++;updateStats();saveData();
-contentLibrary.push({type:'original',title:topic,data:plan,date:new Date().toISOString()});
-saveData();
-document.getElementById('origResult').innerHTML=
-`<div class="card fade-in">
-<h4 class="font-tech font-bold text-sm mb-3" style="color:#ec4899"><i class="fa-solid fa-feather-pointed"></i> ORIGINAL CONTENT PLAN</h4>
-<div class="space-y-3">
-<div><span class="badge badge-pink">TITLE</span><p class="text-sm font-bold mt-1" style="color:var(--text)">${plan.title}</p></div>
-<div><span class="badge badge-cyan">HOOK</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hook}</p></div>
-<div><span class="badge badge-amber">STORYBOARD</span><pre class="text-xs mt-2 p-3 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:monospace">${plan.storyboard}</pre></div>
-<div><span class="badge badge-purple">SHOTLIST</span><pre class="text-xs mt-2 p-3 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:monospace">${plan.shotlist}</pre></div>
-<div><span class="badge badge-emerald">HASHTAGS</span><p class="text-xs mt-1" style="color:var(--text)">${plan.hashtags}</p></div>
-</div>
-<button onclick="saveToLibrary('original','${topic}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
-</div>`;
-btn.innerHTML='<i class="fa-solid fa-feather-pointed"></i> GENERATE ORIGINAL CONTENT';
-btn.disabled=false;
-}
+                <div class="border-t border-slate-800 pt-2 flex flex-col">
+                    <div class="p-2 bg-slate-950 rounded-xl border border-orange-500/40 text-center mb-2.5 holo-tooltip-container">
+                        <span class="text-[9px] font-tech text-slate-400 block font-bold uppercase">INDEKS KETAHANAN BENCANA (IKBN)</span>
+                        <span id="ikbn-score" class="font-tech text-2xl md:text-3xl font-black text-emerald-400 glow-text py-0.5 block">0.84</span>
+                        <span id="ikbn-status" class="block text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">KONDISI TANGGUH & TERKENDALI</span>
+                        <div class="holo-tooltip"><i class="fa-solid fa-calculator text-emerald-400"></i> Multi-Criteria Disaster Resilience Score [0.0 - 1.0]</div>
+                    </div>
+                    <div class="space-y-2 text-[11px] font-bold text-[var(--text-main)] font-mono">
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-[10px]">REDUKSI RISIKO KORBAN</span><span id="val-reduksi" class="text-emerald-400">Optimal (82%)</span></div>
+                            <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800"><div id="bar-reduksi" class="h-full bg-emerald-500 transition-all duration-500" style="width: 82%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-[10px]">EFISIENSI LOGISTIK DARURAT</span><span id="val-logistik" class="text-amber-400">Tinggi (88%)</span></div>
+                            <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800"><div id="bar-logistik" class="h-full bg-amber-500 transition-all duration-500" style="width: 88%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-[10px]">KAPASITAS EVAKUASI WARGA</span><span id="val-evakuasi" class="text-cyan-400">Siap (90%)</span></div>
+                            <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800"><div id="bar-evakuasi" class="h-full bg-cyan-500 transition-all duration-500" style="width: 90%"></div></div>
+                        </div>
+                        <button type="button" onclick="triggerSimulasiSpasial()" class="w-full mt-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-black py-2 rounded-xl uppercase font-tech text-xs tracking-wider shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-satellite-dish"></i> <span>RENDER SIMULASI SPASIAL</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
 
-function generateOriginalPlan(topic,type,tone){
-const titles={
-tutorial:`CARA MUDAH ${topic.toUpperCase()} DALAM 60 DETIK`,
-review:`REVIEW JUJUR: ${topic.toUpperCase()} - WORTH IT GA SIH?`,
-story:`CERITA NYATA: ${topic.toUpperCase()} YANG NGUBAH HIDUP`,
-listicle:`TOP 5 ${topic.toUpperCase()} YANG WAJIB KAMU TAU`,
-comparison:`${topic.toUpperCase()} vs LAINNYA - MANA YANG LEBIH BAGUS?`,
-myth:`5 MITOS ${topic.toUpperCase()} YANG TERNYATA SALAH!`,
-challenge:`CHALLENGE ${topic.toUpperCase()} SELAMA 7 HARI`
-};
-const hooks=['Stop scroll! Ini yang kamu cari...','No way! Gak nyangka ${topic} bisa...','Simpan sebelum hilang!','Kamu wajib tahu ini tentang '+topic];
-return{
-title:titles[type]||titles.tutorial,
-hook:hooks[Math.floor(Math.random()*hooks.length)],
-storyboard:`SCENE 1 (0-3s): Hook dengan close-up wajah ekspresi kaget\nSCENE 2 (3-10s): B-roll ${topic} dengan text overlay\nSCENE 3 (10-25s): Main content - demo/tutorial/tips\nSCENE 4 (25-45s): Deep dive - data, contoh, atau evidence\nSCENE 5 (45-55s): Climax - reveal/twist\nSCENE 6 (55-60s): CTA + subscribe`,
-shotlist:`SHOT 1: Medium close-up, 24fps, natural light\nSHOT 2: B-roll wide, 30fps, ${tone} mood\nSHOT 3: Detail shots, macro, 60fps slow-mo\nSHOT 4: Talking head, 24fps, studio light\nSHOT 5: Aerial/drone (if available), 30fps\nMUSIC: ${tone==='energetic'?'Upbeat electronic 120bpm':tone==='dramatic'?'Cinematic tension build':'Chill lo-fi 90bpm'}`,
-hashtags:`#${topic.replace(/\s/g,'')} #originalcontent #${type} #fyp #viral #trending #indonesia #contentcreator #shorts #reels`
-};
-}
+    <!-- MODALS & POPUPS -->
+    <div id="mitigasiModal" class="fixed inset-0 z-[10005] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border-2 border-orange-500 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans">
+            <div class="p-4 bg-slate-950 border-b border-orange-900 flex justify-between items-center">
+                <div class="flex items-center gap-2.5 text-orange-400 font-tech font-black text-sm md:text-base uppercase tracking-wider"><i class="fa-solid fa-sliders text-lg"></i> Kerangka Kerja Simulasi Mitigasi & Kontinjensi</div>
+                <button onclick="closeMitigasiModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed font-mono">
+                <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                    <h4 class="text-orange-400 font-bold uppercase mb-1 font-tech"><i class="fa-solid fa-shield-halved"></i> 1. Prinsip Pengurangan Risiko Bencana (PRB)</h4>
+                    <p class="text-xs text-slate-300">Menitikberatkan pada penguatan sistem peringatan dini (*Early Warning System*), ketersediaan jalur evakuasi yang jelas, serta kesiapan logistik di tingkat BPBD Provinsi dan Kabupaten/Kota.</p>
+                </div>
+                <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                    <h4 class="text-amber-400 font-bold uppercase mb-1 font-tech"><i class="fa-solid fa-fire"></i> 2. Penanganan Terpadu Karhutla</h4>
+                    <p class="text-xs text-slate-300">Operasi darat gabungan TNI/Polri/Manggala Agni didukung teknologi modifikasi cuaca (TMC) dan *water bombing* di wilayah prioritas Riau, Jambi, Sumsel, dan Kalimantan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-// SCRIPT AI
-async function generateScript(){
-const topic=document.getElementById('scriptTopic').value.trim();
-if(!topic)return alert('Isi topic!');
-const btn=event.target;
-btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> WRITING...';
-btn.disabled=true;
-await new Promise(r=>setTimeout(r,1500));
-const length=document.getElementById('scriptLength').value;
-const lang=document.getElementById('scriptLang').value;
-const script=generateScriptContent(topic,length,lang);
-contentLibrary.push({type:'script',title:topic,data:script,date:new Date().toISOString()});
-saveData();
-document.getElementById('scriptResult').innerHTML=
-`<div class="card fade-in">
-<div class="flex justify-between items-center mb-3">
-<h4 class="font-tech font-bold text-sm" style="color:#f59e0b"><i class="fa-solid fa-scroll"></i> SCRIPT: ${topic}</h4>
-<button onclick="copyScript()" class="btn-outline"><i class="fa-solid fa-copy"></i> COPY</button>
-</div>
-<pre id="scriptText" class="text-xs p-4 rounded-lg" style="background:#020617;color:var(--text);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.8">${script}</pre>
-<button onclick="saveToLibrary('script','${topic}')" class="btn-outline mt-4"><i class="fa-solid fa-bookmark"></i> SAVE TO LIBRARY</button>
-</div>`;
-btn.innerHTML='<i class="fa-solid fa-scroll"></i> WRITE SCRIPT';
-btn.disabled=false;
-}
+    <div id="policyBriefModal" class="fixed inset-0 z-[10005] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans">
+            <div class="p-4 bg-slate-950 border-b border-amber-900 flex justify-between items-center">
+                <div class="flex items-center gap-2.5 text-amber-400 font-tech font-black text-sm md:text-base uppercase tracking-wider"><i class="fa-solid fa-book-journal-whills text-lg"></i> Standar Operasional Prosedur (SOP) & Regulasi</div>
+                <button onclick="closePolicyBriefModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed text-justify">
+                <h4 class="font-bold text-orange-400 font-tech uppercase border-b border-slate-800 pb-1">1. Landasan Hukum Penanggulangan Bencana</h4>
+                <p>UU No. 24 Tahun 2007 tentang Penanggulangan Bencana mengamanatkan koordinasi komprehensif mulai dari tahap prabencana (pencegahan & kesiapsiagaan), saat tanggap darurat, hingga pascabencana (rehabilitasi & rekonstruksi).</p>
+                <h4 class="font-bold text-orange-400 font-tech uppercase border-b border-slate-800 pb-1">2. Protokol Komando Tanggap Darurat</h4>
+                <ul class="list-decimal pl-5 space-y-1 font-mono text-xs">
+                    <li><b>Golden Time:</b> Respon pencarian dan penyelamatan (SAR) dalam 72 jam pertama pasca-kejadian.</li>
+                    <li><b>Klaster Logistik:</b> Pemenuhan kebutuhan dasar pengungsi (pangan, sandang, air bersih, sanitasi).</li>
+                    <li><b>Kaji Cepat (DIBI):</b> Penilaian cepat kerusakan dan kerugian secara akurat berbasis geospasial.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-function generateScriptContent(topic,length,lang){
-const isID=lang==='id'||lang==='mixed';
-const isEN=lang==='en'||lang==='mixed';
-const dur=length==='30s'?30:length==='60s'?60:length==='90s'?90:length==='5min'?300:600;
-const hook=isID?'Tunggu! Jangan scroll dulu.':'Wait! Don\'t scroll. ';
-const cta=isID?'Like, share, dan follow untuk konten lainnya!':'Like, share, and follow for more!';
-let script=`=== SCRIPT: ${topic.toUpperCase()} ===
-Duration: ${dur}s | Language: ${lang.toUpperCase()}
-==========================
+    <div id="rawDataModal" class="fixed inset-0 z-[10005] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border-2 border-cyan-500 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans">
+            <div class="p-4 bg-slate-950 border-b border-cyan-900 flex justify-between items-center">
+                <div class="flex items-center gap-2.5 text-cyan-400 font-tech font-black text-sm md:text-base uppercase tracking-wider"><i class="fa-solid fa-database text-lg"></i> Basis Data Pusdalops BNPB Terverifikasi</div>
+                <button onclick="closeRawDataModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow space-y-3 font-mono text-xs text-slate-300">
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 font-tech uppercase text-[10px]">
+                                <th class="p-2.5">Jenis Bencana</th><th class="p-2.5">Provinsi / Wilayah</th><th class="p-2.5">Luas / Dampak</th><th class="p-2.5">Status Penanganan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800" id="rawTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-[0-3s] HOOK:
-${hook} ${isID?topic+' ini akan mengubah cara kamu berpikir.':'This will change how you think about '+topic+'.'}
-(Visual: Close-up wajah, ekspresi surprised, text overlay besar)
+    <div id="voiceSettingsModal" class="fixed inset-0 z-[10005] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-orange-500 rounded-2xl w-full max-w-sm p-5 shadow-2xl relative font-sans text-xs">
+            <button onclick="closeVoiceSettingsModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-orange-400 text-sm font-black font-tech mb-2 uppercase"><i class="fa-solid fa-waveform-lines text-amber-400"></i> Tema Suara Asisten BNPB</h3>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-4">
+                <select id="voiceSelect" onchange="changeBotVoice()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none font-mono text-xs"><option value="">Memuat daftar suara...</option></select>
+            </div>
+            <button onclick="closeVoiceSettingsModal()" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 rounded-xl uppercase font-tech text-xs cursor-pointer">Terapkan Suara</button>
+        </div>
+    </div>
 
-[3-10s] INTRO:
-${isID?'Halo semua! Hari ini kita bahas '+topic+'. Tapi bukan yang biasa - ini yang versi lengkap.':'Hey everyone! Today we\'re diving into '+topic+'. But not the usual stuff - the complete version.'}
-(Visual: B-roll, text overlay dengan key points)
+    <!-- MODAL 5: DEVELOPER & CREATOR IDENTIFICATION -->
+    <div id="creatorModal" class="fixed inset-0 z-[10005] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-orange-500 rounded-2xl w-full max-w-md p-6 relative shadow-2xl font-sans text-xs max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <button onclick="closeCreatorModal()" class="absolute top-3 right-4 text-slate-400 hover:text-white text-xl cursor-pointer z-10"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center pb-3 border-b border-slate-800 mb-3">
+                <div class="w-12 h-12 bg-orange-950 border-2 border-orange-500 rounded-full flex items-center justify-center mx-auto mb-2 text-orange-400 text-xl shadow-lg anim-glow-avatar">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+                <h3 class="text-base font-black font-tech text-orange-400 anim-slide-up delay-100">MOHAMAD HARTADI</h3>
+                <p class="font-mono font-bold text-slate-300 mt-0.5 anim-slide-up delay-200">Civil Engineer & AI System Developer</p>
+                <p class="text-[10px] bg-slate-800 inline-block px-3 py-1 rounded-full text-slate-400 mt-1.5 anim-slide-up delay-300">Prompt Designer & Fullstack GIS Engineer</p>
+            </div>
+            <div class="space-y-3 font-mono anim-slide-up delay-400">
+                <div class="flex justify-center items-center gap-3 my-2">
+                    <a href="https://www.facebook.com/m.hartadi" target="_blank" class="w-8 h-8 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500 transition-colors" title="Facebook"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+                    <a href="https://newbieonline7.blogspot.com/" target="_blank" class="w-8 h-8 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-amber-500 hover:border-amber-500 transition-colors" title="Blog"><i class="fa-brands fa-blogger-b text-sm"></i></a>
+                    <a href="https://wa.me/6282231036047" target="_blank" class="w-8 h-8 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-green-500 hover:border-green-500 transition-colors" title="WhatsApp: 082231036047"><i class="fa-brands fa-whatsapp text-base"></i></a>
+                </div>
+                <div class="text-center">
+                    <div class="inline-block bg-slate-950 px-3 py-1.5 rounded text-[11px] text-slate-300 border border-slate-800 hover:border-green-500/50 transition-colors">
+                        <i class="fa-solid fa-phone text-green-400 mr-1"></i> <a href="https://wa.me/6282231036047" target="_blank" class="hover:text-green-400 font-bold">0822-3103-6047</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-[10-${Math.floor(dur*0.6)}s] MAIN CONTENT:
-${isID?'Point 1: '+topic+' dasar yang harus dipahami\nPoint 2: Tips dan trik praktis\nPoint 3: Kesalahan umum yang harus dihindari':'Point 1: Essential basics of '+topic+'\nPoint 2: Practical tips and tricks\nPoint 3: Common mistakes to avoid'}
-(Visual: Demo, screen recording, atau visual examples)
+    <!-- FLOATING CHATBOT PANEL -->
+    <div id="floatingChatPanel" class="fixed bottom-16 right-4 sm:bottom-20 sm:right-6 z-[9998] w-[340px] sm:w-[480px] max-w-[calc(100vw-2rem)] bg-slate-950/95 backdrop-blur-xl border border-orange-500 rounded-2xl shadow-2xl overflow-hidden flex-col h-[540px] sm:h-[600px] max-h-[85vh] font-mono" style="display: none;">
+        <div class="bg-gradient-to-r from-slate-950 to-orange-950 border-b border-orange-500/40 p-3 flex justify-between items-center shadow-inner">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-orange-950 border border-orange-400 flex items-center justify-center text-orange-400 shadow-md">
+                    <i class="fa-solid fa-robot animate-bounce text-sm"></i>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black tracking-wider font-tech text-white uppercase">JARVIS AI BNPB PUSDALOPS</h4>
+                    <p class="text-[10px] font-mono text-orange-400 uppercase tracking-widest flex items-center gap-1">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Knowledge Base BNPB & AI Search</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openVoiceSettingsModal()" class="text-orange-400 hover:text-white bg-slate-900 border border-orange-500/60 p-1.5 rounded-lg text-xs cursor-pointer" title="Tema Suara"><i class="fa-solid fa-waveform-lines"></i></button>
+                <button type="button" onclick="toggleMuteAudio()" class="text-rose-400 hover:text-white bg-slate-900 border border-rose-500/60 p-1.5 rounded-lg text-xs cursor-pointer" title="Mute Suara"><i id="chatMuteIcon" class="fa-solid fa-volume-high"></i></button>
+                <button onclick="toggleChatWindow()" class="text-slate-400 hover:text-white p-1 ml-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+        </div>
 
-[${Math.floor(dur*0.6)}-${Math.floor(dur*0.85)}s] DEEP DIVE:
-${isID?'Sekarang, mari kita masuk lebih dalam. '+topic+' sebenarnya memiliki aspek yang jarang dibahas...':'Now, let\'s go deeper. '+topic+' actually has aspects rarely discussed...'}
-(Visual: Data visualization, comparison chart, atau evidence)
+        <div class="p-3 space-y-3 text-xs sm:text-sm leading-relaxed overflow-y-auto flex-1 bg-slate-950/60 custom-scrollbar font-sans" id="chatContainer">
+            <div class="flex gap-2.5">
+                <div class="bg-orange-950 border border-orange-600/50 h-7 w-7 rounded flex items-center justify-center flex-shrink-0 text-orange-400"><i class="fa-solid fa-robot text-xs"></i></div>
+                <div class="bg-slate-900 border border-slate-800 p-3 rounded-r-xl rounded-bl-xl text-slate-200 shadow-md w-full text-xs sm:text-sm">
+                    <p class="font-bold text-[11px] text-orange-400 mb-1 font-mono">🤖 JARVIS PUSDALOPS AI:</p>
+                    <span>Sistem Intelijen Kebencanaan Aktif. Klik setiap <b>Sesar Aktif</b> atau <b>Zona Bencana</b> pada peta untuk memunculkan telaah geoteknik, data Pusdalops, serta rujukan eksternal terintegrasi.</span>
+                </div>
+            </div>
+        </div>
 
-[${Math.floor(dur*0.85)}-${dur}s] CTA:
-${cta}
-${isID?'Komentar di bawah jika ada pertanyaan tentang '+topic+'.':'Comment below if you have questions about '+topic+'.'}
-(Visual: Subscribe button animation, end screen)
+        <div class="p-2.5 bg-slate-900 border-t border-slate-800 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0 font-sans">
+            <button onclick="triggerChatShortcut('rekap')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-orange-950 text-orange-400 text-xs rounded-lg border border-orange-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-chart-pie"></i> Rekap Nasional</button>
+            <button onclick="triggerChatShortcut('sesar_info')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-purple-950 text-purple-400 text-xs rounded-lg border border-purple-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-wave-square"></i> Katalog Sesar</button>
+            <button onclick="triggerChatShortcut('karhutla')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-red-950 text-red-400 text-xs rounded-lg border border-red-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-fire"></i> Titik Panas</button>
+            <button onclick="triggerChatShortcut('mitigasi')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-emerald-950 text-emerald-400 text-xs rounded-lg border border-emerald-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-shield-halved"></i> Prosedur SOP</button>
+            <button onclick="triggerChatShortcut('my_aplikasi')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-amber-950 text-amber-400 text-xs rounded-lg border border-amber-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-layer-group"></i> My Apps</button>
+            <button onclick="triggerChatShortcut('creator')" class="whitespace-nowrap px-2.5 py-1 bg-slate-950 hover:bg-fuchsia-950 text-fuchsia-400 text-xs rounded-lg border border-fuchsia-900 font-bold transition-all cursor-pointer"><i class="fa-solid fa-user-gear"></i> Developer</button>
+        </div>
 
-==========================
-HASHTAGS: #${topic.replace(/\s/g,'')} #viral #trending #fyp #contentcreator`;
-return script;
-}
+        <div class="p-2.5 bg-slate-950 border-t border-orange-900 flex gap-2 items-center">
+            <button id="micBtn" onclick="toggleDictation()" class="bg-slate-800 hover:bg-slate-700 text-orange-400 border border-slate-700 px-3 py-2 rounded-lg text-sm transition-colors shrink-0 cursor-pointer" title="Dikte Suara"><i class="fa-solid fa-microphone"></i></button>
+            <input type="text" id="chatInputField" placeholder="Tanya analisis sesar, SOP, data bencana..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none focus:border-orange-500 font-sans" onkeydown="if(event.key === 'Enter') processUserChatMessage()">
+            <button onclick="processUserChatMessage()" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-black shadow-md shrink-0 cursor-pointer"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
 
-function copyScript(){const t=document.getElementById('scriptText')?.textContent;if(t)navigator.clipboard.writeText(t)}
+    <!-- FLOATING ACTION BUTTONS -->
+    <div id="globalActionButtons" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
+        <div class="flex flex-row flex-nowrap items-center gap-2 sm:gap-3 pointer-events-auto relative w-max ml-auto mt-auto">
+            <div id="floatingButtonsGroup" class="flex flex-row flex-nowrap items-center gap-2 sm:gap-3 transition-all duration-500 ease-in-out transform origin-right translate-x-0 opacity-100 pr-[3.5rem] sm:pr-[4.5rem]">
+                <button type="button" onclick="location.reload()" class="bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Refresh Dasbor"><i class="fa-solid fa-rotate-right text-sm"></i></button>
+                <button type="button" onclick="window.open('https://adikds.github.io/MONITORING-PREDIKSI-ANGIN-MUSON-INDONESIA/', '_blank')" class="bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Monitoring Dinamika Angin Muson"><i class="fa-solid fa-cloud-sun-rain text-sm"></i></button>
+                <button type="button" onclick="window.open('https://adikds.github.io/SISTEM-MONITORING-SEISMIK-PERINGATAN-TSUNAMI/', '_blank')" class="bg-red-600 hover:bg-red-500 text-white border border-red-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-[0_0_15px_rgba(220,38,38,0.6)] flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Sistem Monitoring Seismik & Peringatan Tsunami"><i class="fa-solid fa-house-crack text-sm"></i></button>
+                <button type="button" onclick="openMitigasiModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Simulator Mitigasi"><i class="fa-solid fa-sliders text-sm"></i></button>
+                <button type="button" onclick="triggerSimulasiSpasial()" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white border border-fuchsia-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Render Vektor Sebaran Bencana"><i class="fa-solid fa-satellite-dish text-sm"></i></button>
+                <button type="button" onclick="activateScreensaverManual(event)" class="bg-blue-600 hover:bg-blue-500 text-white border border-blue-400 h-9 w-9 sm:h-11 sm:w-11 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 shrink-0 cursor-pointer" title="Screensaver 3D Earth"><i class="fa-solid fa-earth-asia text-sm"></i></button>
+                <button type="button" onclick="toggleChatWindow()" class="bg-gradient-to-tr from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white border border-orange-300 h-11 w-11 sm:h-13 sm:w-13 rounded-full shadow-xl flex items-center justify-center transition-transform hover:scale-110 relative cursor-pointer shrink-0" title="JARVIS AI Chatbot">
+                    <div class="h-2.5 w-2.5 bg-white rounded-full absolute top-0.5 right-0.5 animate-ping border border-slate-950"></div>
+                    <i id="botToggleIcon" class="fa-solid fa-robot text-base sm:text-lg"></i>
+                </button>
+            </div>
+            <button type="button" onclick="toggleFloatingButtons()" class="absolute right-0 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 h-8 w-8 sm:h-9 sm:w-9 rounded-full shadow-md flex items-center justify-center transition-transform hover:scale-110 z-50 shrink-0 cursor-pointer"><i id="toggleFloatingIcon" class="fa-solid fa-angles-right text-xs"></i></button>
+        </div>
+    </div>
 
-// AUTO POST
-function schedulePost(){
-const platforms=[];
-if(document.getElementById('postYT').checked)platforms.push('YouTube Shorts');
-if(document.getElementById('postIG').checked)platforms.push('Instagram Reels');
-if(document.getElementById('postFB').checked)platforms.push('Facebook');
-const time=document.getElementById('postTime').value;
-const freq=document.getElementById('postFreq').value;
-if(platforms.length===0)return alert('Pilih minimal 1 platform!');
-postSchedule={platforms,time,freq,active:true};
-stats.posted+=platforms.length;updateStats();saveData();
-const c=document.getElementById('postSchedule');
-c.innerHTML=
-`<div class="card fade-in" style="border-color:#10b981">
-<h4 class="font-tech font-bold text-sm mb-2" style="color:#10b981"><i class="fa-solid fa-check-circle"></i> AUTO POST ACTIVE</h4>
-<div class="space-y-2 text-xs">
-<p><b style="color:var(--text)">Platforms:</b> ${platforms.join(', ')}</p>
-<p><b style="color:var(--text)">Best Time:</b> ${time} WIB</p>
-<p><b style="color:var(--text)">Frequency:</b> ${freq}</p>
-<p><b style="color:var(--text)">Status:</b> <span class="badge badge-emerald">ACTIVE</span></p>
-</div>
-<p class="text-[10px] mt-3" style="color:var(--muted)">Auto-post akan menjadwalkan konten dari library ke platform yang dipilih pada waktu optimal.</p>
-</div>`;
-}
+    <!-- SCREENSAVER (3D Earth & Wisdom Quotes) -->
+    <div id="screensaverScreen" class="bg-slate-950/95 transition-all duration-500 cursor-pointer backdrop-blur-md p-4 pointer-events-auto z-[10010] fixed inset-0 flex flex-col items-center justify-center" onclick="deactivateScreensaver()">
+        <div class="relative z-10 flex flex-col items-center justify-center text-center w-full h-full max-w-4xl mx-auto">
+            <div class="absolute top-8 flex flex-col items-center justify-center w-full z-20">
+                <div class="font-tech font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-orange-500 text-5xl sm:text-7xl mb-1" id="scTime">00:00:00</div>
+                <div class="font-mono text-orange-400 font-bold text-sm sm:text-base tracking-widest bg-slate-900/60 px-5 py-1.5 rounded-full border border-orange-500/30 uppercase" id="scDate">HARI, TANGGAL</div>
+            </div>
+            <div id="earth-container" class="w-[280px] h-[280px] sm:w-[450px] sm:h-[450px] mb-6 flex items-center justify-center relative drop-shadow-2xl z-10 mt-16"></div>
+            <div class="absolute bottom-12 w-full px-4 z-20">
+                <div id="wisdomQuoteContainer" class="text-base sm:text-xl font-bold font-sans leading-relaxed tracking-wide min-h-[80px] flex items-center justify-center px-4 py-4 rounded-2xl backdrop-blur-md border-t-2 border-b-2">
+                    <span id="wisdomQuoteText" class="text-white">"Kesiapsiagaan bukan sekadar merespons bencana, melainkan membangun ketangguhan bersama."</span>
+                </div>
+            </div>
+            <div class="absolute bottom-3 font-mono text-[11px] text-slate-500 tracking-widest uppercase">Klik layar atau tekan tombol untuk kembali</div>
+        </div>
+    </div>
 
-// EDIT SUITE
-function openEditTool(tool){
-const tools={
-trim:{title:'Trim & Cut',content:'<p class="text-xs mb-3" style="color:var(--muted)">Upload video, set start/end time, dan export dengan kualitas pilihan. Support format MP4, MOV, WebM.</p><div class="space-y-2"><input type="text" class="input-field" placeholder="Video URL or upload"><div class="flex gap-2"><input type="number" class="input-field" placeholder="Start (sec)" style="width:80px"><input type="number" class="input-field" placeholder="End (sec)" style="width:80px"><button class="btn-primary">TRIM</button></div></div>'},
-merge:{title:'Merge & Join',content:'<p class="text-xs mb-3" style="color:var(--muted)">Gabungkan multiple video menjadi satu. Drag untuk reorder.</p><div class="space-y-2"><button class="btn-primary"><i class="fa-solid fa-plus"></i> ADD VIDEO</button><div class="card" style="background:#020617;text-align:center;padding:30px"><i class="fa-solid fa-cloud-arrow-up text-3xl" style="color:var(--muted)"></i><p class="text-xs mt-2" style="color:var(--muted)">Drop video di sini</p></div><button class="btn-primary">MERGE ALL</button></div>'},
-subtitle:{title:'Subtitle AI Generator',content:'<p class="text-xs mb-3" style="color:var(--muted)">Auto-generate subtitle dari audio video. Support 50+ bahasa.</p><div class="space-y-2"><select class="input-field" style="width:auto"><option>Indonesia</option><option>English</option><option>Auto-detect</option></select><button class="btn-primary"><i class="fa-solid fa-closed-captioning"></i> GENERATE SUBTITLE</button></div><p class="text-[10px] mt-2" style="color:var(--muted)">AI akan transcribe audio dan generate file SRT/VTT</p>'},
-filter:{title:'Filters & Effects',content:'<div class="grid grid-cols-3 gap-2"><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-sun text-xl" style="color:#f59e0b"></i><p class="text-[10px] mt-1">Warm</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-moon text-xl" style="color:#06b6d4"></i><p class="text-[10px] mt-1">Cool</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-droplet text-xl" style="color:#ec4899"></i><p class="text-[10px] mt-1">Vintage</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-fire text-xl" style="color:#ef4444"></i><p class="text-[10px] mt-1">Hot</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-snowflake text-xl" style="color:#06b6d4"></i><p class="text-[10px] mt-1">Cold</p></div><div class="card text-center cursor-pointer hover:border-cyan-400" style="padding:12px"><i class="fa-solid fa-wand-magic text-xl" style="color:#a855f7"></i><p class="text-[10px] mt-1">AI Auto</p></div></div>'},
-transition:{title:'Transitions',content:'<div class="space-y-2"><div class="trend-card cursor-pointer"><b class="text-sm">Fade</b><p class="text-[10px]" style="color:var(--muted)">Smooth fade in/out</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Zoom</b><p class="text-[10px]" style="color:var(--muted)">Zoom in transition</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Slide</b><p class="text-[10px]" style="color:var(--muted)">Horizontal slide</p></div><div class="trend-card cursor-pointer"><b class="text-sm">Glitch</b><p class="text-[10px]" style="color:var(--muted)">Digital glitch effect</p></div><div class="trend-card cursor-pointer"><b class="text-sm"> Whip Pan</b><p class="text-[10px]" style="color:var(--muted)">Fast pan transition</p></div></div>'},
-music:{title:'Music Sync',content:'<p class="text-xs mb-3" style="color:var(--muted)">Auto-sync video cuts dengan beat musik. Pilih genre dan AI akan match.</p><select class="input-field mb-2" style="width:auto"><option>Electronic (120bpm)</option><option>Hip Hop (90bpm)</option><option>Pop (100bpm)</option><option>Cinematic (60bpm)</option><option>Lo-fi (80bpm)</option></select><button class="btn-primary"><i class="fa-solid fa-music"></i> AUTO-SYNC</button>'},
-thumbnail:{title:'Thumbnail AI Generator',content:'<p class="text-xs mb-3" style="color:var(--muted)">Generate thumbnail clickbait dengan AI. Pilih template, warna, dan text.</p><div class="space-y-2"><input type="text" class="input-field" placeholder="Thumbnail text (max 5 kata)"><div class="flex gap-2"><button class="btn-pink text-[10px]">SHOCKED</button><button class="btn-amber text-[10px]">QUESTION</button><button class="btn-primary text-[10px]">NUMBER</button></div><button class="btn-primary"><i class="fa-solid fa-image"></i> GENERATE THUMBNAIL</button></div>'},
-compress:{title:'Video Compressor',content:'<p class="text-xs mb-3" style="color:var(--muted)">Optimize file size tanpa mengurangi kualitas signifikan.</p><div class="space-y-2"><select class="input-field" style="width:auto"><option>Low (480p) - 70% smaller</option><option>Medium (720p) - 50% smaller</option><option selected>High (1080p) - 30% smaller</option><option>Original (4K) - no compression</option></select><button class="btn-primary"><i class="fa-solid fa-file-zipper"></i> COMPRESS</button></div>'}
-};
-const t=tools[tool];if(!t)return;
-document.getElementById('editToolResult').classList.remove('hidden-ui');
-document.getElementById('editToolResult').innerHTML=
-`<h4 class="font-tech font-bold text-base mb-3" style="color:#06b6d4"><i class="fa-solid fa-scissors"></i> ${t.title}</h4>${t.content}`;
-}
+    <!-- SCRIPT ENGINE -->
+    <script>
+        let currentTheme = 'dark';
+        let currentMapLayer = null;
+        let dynamicMapLayers = null;
+        let karhutlaLayerGroup = null;
+        let gempaLayerGroup = null;
+        let kekeringanLayerGroup = null;
+        let sesarLayerGroup = null;
+        let longsorLayerGroup = null;
+        let likuifaksiLayerGroup = null;
 
-// LIBRARY
-function saveToLibrary(type,title){
-contentLibrary.push({type,title,data:'Saved from '+type,date:new Date().toISOString()});
-saveData();renderLibrary();
-alert('Saved to library!');
-}
-function renderLibrary(){
-const c=document.getElementById('libraryContent');
-if(!c)return;
-if(contentLibrary.length===0){c.innerHTML='<p class="text-center text-sm mt-8" style="color:var(--muted)">Belum ada konten tersimpan. Generate dari tab lain lalu klik SAVE.</p>';return}
-c.innerHTML=contentLibrary.map((item,i)=>
-`<div class="trend-card fade-in">
-<div class="flex justify-between items-start">
-<div><span class="badge ${item.type==='recreate'?'badge-purple':item.type==='original'?'badge-pink':item.type==='script'?'badge-amber':'badge-cyan'}">${item.type.toUpperCase()}</span><h4 class="font-bold text-sm mt-2" style="color:var(--text)">${item.title}</h4><p class="text-[10px]" style="color:var(--muted)">${new Date(item.date).toLocaleString('id-ID')}</p></div>
-<button onclick="deleteLibItem(${i})" class="text-slate-400 hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
-</div>
-</div>`
-).join('');
-}
-function deleteLibItem(i){contentLibrary.splice(i,1);saveData();renderLibrary()}
-function exportLibrary(){const d=JSON.stringify(contentLibrary,null,2);const blob=new Blob([d],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='video-editor-library.json';a.click()}
+        let projectionChartInstance = null;
+        let damageChartInstance = null;
+        let infrastructureChartInstance = null;
 
-// MODAL
-function closeModal(e){if(e.target.id==='modal')document.getElementById('modal').classList.add('hidden-ui')}
+        const disasterMarkersMap = {};
 
-// STATS
-function updateStats(){
-document.getElementById('statTrending').textContent=stats.trending;
-document.getElementById('statRecreated').textContent=stats.recreated;
-document.getElementById('statOriginal').textContent=stats.original;
-document.getElementById('statPosted').textContent=stats.posted;
-document.getElementById('statTime').textContent=Math.round((stats.recreated+stats.original)*0.5)+'h';
-}
+        const mapTileProviders = {
+            street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            terrain: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+            satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+        };
 
-// PERSISTENCE
-function saveData(){try{localStorage.setItem('ve_stats',JSON.stringify(stats));localStorage.setItem('ve_library',JSON.stringify(contentLibrary));localStorage.setItem('ve_checklist',JSON.stringify(checklistItems))}catch(e){}}
-function loadData(){try{const s=localStorage.getItem('ve_stats');if(s)stats=JSON.parse(s);const l=localStorage.getItem('ve_library');if(l)contentLibrary=JSON.parse(l);const c=localStorage.getItem('ve_checklist');if(c){const items=JSON.parse(c);items.forEach((item,i)=>{if(checklistItems[i])checklistItems[i].done=item.done})}}catch(e){}}
-</script>
+        // HELPER FUNGSI UNTUK GENERATOR LINK RUJUKAN & AI SEARCH
+        function generateResourceLinks(queryTopic) {
+            const encoded = encodeURIComponent(queryTopic);
+            return `
+                <div class="mt-2.5 pt-2 border-t border-slate-800">
+                    <span class="text-[10px] text-slate-400 font-mono block mb-1.5 font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-orange-400 mr-1"></i> Rujukan & Analisis Eksternal:
+                    </span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <a href="https://id.wikipedia.org/wiki/Special:Search?search=${encoded}" target="_blank" rel="noopener noreferrer" class="bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500 text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                            <i class="fa-brands fa-wikipedia-w text-slate-300"></i> Wikipedia
+                        </a>
+                        <a href="https://www.google.com/search?q=${encoded}" target="_blank" rel="noopener noreferrer" class="bg-slate-950 hover:bg-slate-800 text-blue-300 border border-blue-900/60 hover:border-blue-500 text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                            <i class="fa-brands fa-google text-blue-400"></i> Google
+                        </a>
+                        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="bg-slate-950 hover:bg-slate-800 text-purple-300 border border-purple-900/60 hover:border-purple-500 text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-sparkles text-purple-400"></i> Gemini AI
+                        </a>
+                        <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" class="bg-slate-950 hover:bg-slate-800 text-teal-300 border border-teal-900/60 hover:border-teal-500 text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-microchip text-teal-400"></i> Copilot AI
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        const bnpbDisasterData = [
+            { id: 1, type: "karhutla", jenis: "Karhutla", wilayah: "Riau", area: "Pelalawan, Bengkalis, Dumai", luas: "16.231,54 Ha", status: "Operasi Pemadaman", coords: [0.2933, 101.7068], color: "#ef4444", icon: "fa-fire", sumber: "Pusdalops BNPB & KLHK" },
+            { id: 2, type: "karhutla", jenis: "Karhutla", wilayah: "Sumatra Selatan", area: "Ogan Komering Ilir (OKI)", luas: "1.926,20 Ha", status: "Operasi TMC & Darat", coords: [-3.3194, 104.9147], color: "#ef4444", icon: "fa-fire", sumber: "Sipongi KLHK & BPBD Prov. Sumsel" },
+            { id: 3, type: "karhutla", jenis: "Karhutla", wilayah: "Kalimantan Tengah", area: "Palangka Raya, Kotawaringin", luas: "3.896,43 Ha", status: "Water Bombing", coords: [-1.6815, 113.3824], color: "#ef4444", icon: "fa-fire", sumber: "Satgas Darat & Udara BNPB Kalteng" },
+            { id: 4, type: "karhutla", jenis: "Karhutla", wilayah: "Kalimantan Selatan", area: "Banjarbaru, Tanah Laut", luas: "5.507,61 Ha", status: "Siaga Darurat", coords: [-3.0926, 115.2838], color: "#ef4444", icon: "fa-fire", sumber: "Pusdalops BNPB & BPBD Kalsel" },
+            { id: 5, type: "gempa", jenis: "Gempa Bumi", wilayah: "NTT (M 7.7 Nagekeo)", area: "Manggarai, Ngada, Ende", dampak: "27 Meninggal, 15.465 Mengungsi", status: "Tanggap Darurat", coords: [-8.8687, 121.2825], color: "#f97316", icon: "fa-house-crack", sumber: "BMKG (Info Gempa) & Tim Kaji Cepat BNPB" },
+            { id: 6, type: "gempa", jenis: "Gempa Bumi", wilayah: "NTB", area: "Kota Bima, Kab. Bima", dampak: "10 Unit Rumah Terdampak", status: "Rehabilitasi", coords: [-8.4891, 118.7267], color: "#f97316", icon: "fa-house-crack", sumber: "BPBD NTB & InaTEWS BMKG" },
+            { id: 7, type: "kekeringan", jenis: "Kekeringan Ekstrem", wilayah: "Jawa Tengah", area: "Banjarnegara, Grobogan, Sragen", dampak: "Dropping Air > 174.000 L", status: "Bantuan Air Bersih", coords: [-7.1509, 110.1402], color: "#eab308", icon: "fa-droplet-slash", sumber: "Dinas PUPR Jateng & BPBD Setempat" },
+            { id: 8, type: "kekeringan", jenis: "Kekeringan", wilayah: "Banten", area: "Kab. Lebak, Pandeglang", dampak: "13.552 KK Terdampak", status: "Distribusi Tangki", coords: [-6.6346, 106.1437], color: "#eab308", icon: "fa-droplet-slash", sumber: "Dinas Sosial & BPBD Provinsi Banten" }
+        ];
+
+        // KATALOG SESAR AKTIF LENGKAP DI BERBAGAI WILAYAH INDONESIA
+        const activeFaultLines = [
+            // SUMATRA & JAWA BARAT
+            { name: "Sesar Semangko (Sumatra Fault System)", coords: [[5.5, 95.3], [3.0, 97.5], [0.0, 100.0], [-3.0, 102.5], [-5.8, 105.0]], color: "#a855f7", desc: "Sesar geser aktif dekstral sepanjang ±1.900 km yang membelah Bukit Barisan dari Aceh hingga Teluk Semangka di Lampung. Berkecepatan slip 10-27 mm/tahun.", sumber: "Pusat Studi Gempa Nasional (PusGeN) & PVMBG" },
+            { name: "Sesar Lembang (Jawa Barat)", coords: [[-6.85, 107.4], [-6.82, 107.7], [-6.80, 107.8]], color: "#c084fc", desc: "Patahan geser mengiri (sinistral) aktif sepanjang 29 km di utara Cekungan Bandung dengan potensi magnitudo maksimum M 6.8.", sumber: "BRIN & BMKG" },
+            { name: "Sesar Cimandiri (Jawa Barat)", coords: [[-7.05, 106.5], [-6.95, 106.8], [-6.85, 107.1]], color: "#c084fc", desc: "Sesar geser miring yang membentang dari Teluk Pelabuhan Ratu melewati Sukabumi hingga Padalarang.", sumber: "Badan Geologi Kementerian ESDM" },
+            { name: "Sesar Baribis (Jawa Barat)", coords: [[-6.5, 107.5], [-6.7, 108.2], [-6.8, 108.8]], color: "#c084fc", desc: "Sesar anjak (thrust fault) di bagian utara Jawa Barat yang mengancam wilayah urban megapolitan.", sumber: "PusGeN & BMKG" },
+            
+            // JAWA TENGAH & DI YOGYAKARTA
+            { name: "Sesar Opak (DI Yogyakarta)", coords: [[-8.05, 110.32], [-7.85, 110.45], [-7.75, 110.50]], color: "#ec4899", desc: "Patahan aktif yang melintasi muara Sungai Opak di Bantul hingga Prambanan. Menjadi episenter gempa dahsyat Yogyakarta 27 Mei 2006 (M 5.9).", sumber: "BMKG & Universitas Gadjah Mada (UGM)" },
+            { name: "Sesar Oyo (DI Yogyakarta)", coords: [[-7.90, 110.42], [-7.96, 110.55]], color: "#ec4899", desc: "Segmen sesar aktif di sekitar perbukitan karst Gunungkidul yang berpasangan dengan kelurusan struktur Lembah Opak.", sumber: "Pusat Riset Kebencanaan Geologi BRIN" },
+
+            // JAWA TIMUR
+            { name: "Zona Sesar Kendeng (Jawa Timur)", coords: [[-7.4, 111.2], [-7.3, 112.5], [-7.25, 113.8]], color: "#a855f7", desc: "Sistem sesar anjak aktif bawah permukaan yang melintasi kawasan padat Jawa Timur dari Ngawi, Mojokerto, Surabaya, hingga Selat Madura.", sumber: "Pusat Studi Gempa Nasional (PusGeN)" },
+            { name: "Sesar Pasuruan & Probolinggo (Jawa Timur)", coords: [[-7.65, 112.85], [-7.72, 113.25], [-7.78, 113.55]], color: "#a855f7", desc: "Sesar aktif segmen timur Jawa dengan laju pergeseran 0.5-1 mm/tahun yang berpotensi memicu goncangan dangkal pada infrastruktur pesisir utara.", sumber: "Badan Geologi & BMKG" },
+
+            // BALI, NTB (LOMBOK/SUMBAWA), & NTT
+            { name: "Flores Back-Arc Thrust (Utara Bali - Lombok - Sumbawa)", coords: [[-7.8, 115.0], [-8.0, 116.5], [-8.0, 118.5], [-8.1, 120.5], [-8.1, 123.0]], color: "#f43f5e", desc: "Sesar Naik Busur Belakang Flores yang membentang di Laut Flores utara Bali, Lombok, Sumbawa, hingga Alor. Pemicu gempa beruntun Lombok 2018 berkekuatan M 7.0.", sumber: "PusGeN, BMKG & BPBD Prov. NTB" },
+            { name: "Sesar Naik Sawu & Timor Trough (NTT)", coords: [[-9.5, 121.5], [-9.8, 123.5], [-10.2, 124.8]], color: "#f43f5e", desc: "Zona konvergensi tektonik kompleks antara Lempeng Benua Australia dan Busur Kepulauan Banda di kawasan Laut Sawu dan Pulau Timor.", sumber: "InaTEWS BMKG & PVMBG" },
+
+            // SULAWESI & MALUKU
+            { name: "Sesar Palu-Koro (Sulawesi Tengah)", coords: [[0.5, 119.8], [-1.0, 119.9], [-2.5, 120.5]], color: "#d946ef", desc: "Sesar mendatar mengkiri berkecepatan tinggi (35-44 mm/tahun). Pemicu gempa M 7.5 Palu-Donggala, tsunami lokal, dan fenomena likuifaksi masif 2018.", sumber: "BNPB & BMKG" },
+            { name: "Sesar Matano (Sulawesi)", coords: [[-2.5, 121.2], [-2.6, 122.3], [-2.7, 123.0]], color: "#d946ef", desc: "Sesar geser sinistral yang menyambung dari Sesar Palu-Koro menuju Laut Banda melalui Danau Matano.", sumber: "Badan Geologi Kementerian ESDM" },
+            { name: "Sesar Naik Seram / Seram Thrust (Maluku)", coords: [[-3.1, 128.0], [-3.0, 130.0], [-3.4, 131.5]], color: "#e11d48", desc: "Zona sesar anjak dan palung subduksi melingkar di Laut Seram yang berpotensi memicu gempa dangkal berkekuatan besar dan potensi tsunami di Kepulauan Maluku.", sumber: "BMKG Maluku & Pusat Vulkanologi" },
+            { name: "Sesar Aktif Buru (Maluku)", coords: [[-3.2, 126.5], [-3.5, 127.2]], color: "#e11d48", desc: "Struktur tektonik sesar geser dan anjak aktif di daratan dan lepas pantai Pulau Buru.", sumber: "PusGeN & BPBD Maluku" },
+
+            // PAPUA
+            { name: "Sesar Tarera-Aiduna & Yapen (Papua)", coords: [[-3.9, 133.5], [-4.0, 135.5], [-4.1, 137.0]], color: "#a855f7", desc: "Sistem sesar geser utama di bagian barat dan selatan Papua dengan aktivitas pelepasan energi seismik berfrekuensi tinggi.", sumber: "BMKG Wilayah V Papua" }
+        ];
+
+        // ZONA BAHAYA GEOTEKNIK TAMBAHAN (LONGSOR & LIKUIFAKSI)
+        const hazardZones = [
+            { type: 'longsor', name: "Zona Rawan Longsor Banjarnegara (Jateng)", coords: [-7.3917, 109.6975], radius: 25000, color: "#8b5cf6", icon: "fa-hill-rockslide", desc: "Kawasan dengan tingkat kerentanan gerakan tanah tinggi. Kemiringan lereng curam >30° dengan tanah pelapukan vulkanik tebal memicu longsoran rotasional saat musim hujan.", sumber: "PVMBG - Badan Geologi Kementerian ESDM" },
+            { type: 'longsor', name: "Zona Rawan Longsor Cianjur (Jabar)", coords: [-6.8167, 107.1500], radius: 20000, color: "#8b5cf6", icon: "fa-hill-rockslide", desc: "Perbukitan struktural berlereng terjal dengan rekahan aktif pascagempa tektonik dangkal, rawan longsoran translasi.", sumber: "PVMBG & Direktorat Vulkanologi" },
+            { type: 'likuifaksi', name: "Zona Likuifaksi Petobo & Balaroa (Palu)", coords: [-0.9000, 119.8833], radius: 15000, color: "#06b6d4", icon: "fa-water", desc: "Kawasan likuifaksi aliran masif akibat lapisan pasir jenuh air terlepas ikatan antarbutirnya saat diguncang gempa Sesar Palu-Koro.", sumber: "Kajian Geoteknik PusGeN & JICA" },
+            { type: 'likuifaksi', name: "Zona Kerentanan Likuifaksi Padang (Sumbar)", coords: [-0.9492, 100.3543], radius: 18000, color: "#06b6d4", icon: "fa-water", desc: "Zona pesisir aluvial dengan muka air tanah dangkal, rentan mengalami likuifaksi siklik jika diguncang gempa megathrust.", sumber: "BMKG & Ikatan Ahli Geologi Indonesia (IAGI)" }
+        ];
+
+        const map = L.map('map', { center: [-2.5, 118.0], zoom: 5, zoomControl: true });
+        currentMapLayer = L.tileLayer(mapTileProviders.satellite).addTo(map);
+
+        map.createPane('sesarPane'); map.getPane('sesarPane').style.zIndex = 360;
+        map.createPane('disasterPane'); map.getPane('disasterPane').style.zIndex = 650;
+
+        dynamicMapLayers = L.layerGroup().addTo(map);
+        karhutlaLayerGroup = L.layerGroup().addTo(map);
+        gempaLayerGroup = L.layerGroup().addTo(map);
+        kekeringanLayerGroup = L.layerGroup().addTo(map);
+        sesarLayerGroup = L.layerGroup().addTo(map);
+        longsorLayerGroup = L.layerGroup().addTo(map);
+        likuifaksiLayerGroup = L.layerGroup().addTo(map);
+
+        // INITIALIZE DISASTER MARKERS
+        bnpbDisasterData.forEach(d => {
+            let targetGroup = d.type === 'karhutla' ? karhutlaLayerGroup : (d.type === 'gempa' ? gempaLayerGroup : kekeringanLayerGroup);
+            const marker = L.circleMarker(d.coords, {
+                pane: 'disasterPane', radius: 9, fillColor: d.color, color: "#ffffff", weight: 2, fillOpacity: 0.95, zIndexOffset: 1200, interactive: true
+            }).addTo(targetGroup);
+
+            L.circle(d.coords, {
+                pane: 'disasterPane', radius: d.type === 'gempa' ? 120000 : 70000, color: d.color, fillColor: d.color, fillOpacity: 0.25, weight: 1, className: 'pulse-epicenter', interactive: false
+            }).addTo(targetGroup);
+
+            marker.bindTooltip(`<div class="font-mono text-xs text-white"><b><i class="fa-solid ${d.icon}" style="color: ${d.color}"></i> ${d.jenis}: ${d.wilayah}</b></div>`, { direction: 'top', sticky: true, className: 'custom-tooltip' });
+            
+            const popupContent = `
+                <div class="bg-slate-950 text-white p-3 rounded-xl border font-mono text-xs" style="border-color: ${d.color}">
+                    <div class="flex items-center gap-1.5 font-bold mb-1 font-tech uppercase" style="color: ${d.color}"><i class="fa-solid ${d.icon}"></i> <span>${d.jenis} - ${d.wilayah}</span></div>
+                    <p class="text-[11px] text-slate-300 mb-1"><b>Cakupan Area:</b> ${d.area}</p>
+                    <p class="text-[11px] text-slate-300 mb-1"><b>Dampak:</b> ${d.luas || d.dampak}</p>
+                    <p class="text-[10px] text-emerald-400 font-bold border-t border-slate-800 pt-1 mt-1 uppercase">STATUS: ${d.status}</p>
+                </div>
+            `;
+            marker.bindPopup(popupContent);
+            disasterMarkersMap[d.id] = { marker: marker, data: d };
+        });
+
+        // INITIALIZE ACTIVE FAULT LINES WITH CHATBOT & MULTI-AI SEARCH
+        activeFaultLines.forEach(fault => {
+            const poly = L.polyline(fault.coords, {
+                pane: 'sesarPane', color: fault.color, weight: 3.5, dashArray: '6,6', interactive: true
+            }).addTo(sesarLayerGroup).bindTooltip(`<b>${fault.name}</b>`, { className: 'custom-tooltip' });
+            
+            poly.on('click', function() {
+                const chatPanel = document.getElementById('floatingChatPanel');
+                if (chatPanel.style.display === 'none' || chatPanel.style.display === '') toggleChatWindow();
+                
+                const replyHtml = `
+                    <div class="bg-slate-900 border-l-4 p-2.5 rounded shadow text-xs font-sans mt-1" style="border-color: ${fault.color}">
+                        <b class="block font-mono uppercase mb-0.5 text-sm" style="color: ${fault.color}"><i class="fa-solid fa-wave-square"></i> Info Sesar: ${fault.name}</b>
+                        <p class="text-slate-300 leading-relaxed text-justify mt-1.5">${fault.desc}</p>
+                        <div class="mt-2 bg-slate-950 p-1.5 rounded border border-slate-800 text-[10px] font-mono text-emerald-400 font-bold">
+                            <i class="fa-solid fa-shield-halved text-slate-400 mr-1"></i> Sumber Otoritas: ${fault.sumber}
+                        </div>
+                        ${generateResourceLinks(fault.name + " Indonesia")}
+                    </div>
+                `;
+                appendBotReply(replyHtml, `Menampilkan rincian geologis untuk ${fault.name}.`);
+                map.flyToBounds(poly.getBounds(), { padding: [50, 50], duration: 1.5 });
+            });
+        });
+
+        // INITIALIZE HAZARD ZONES (LONGSOR & LIKUIFAKSI)
+        hazardZones.forEach(hz => {
+            let targetGroup = hz.type === 'longsor' ? longsorLayerGroup : likuifaksiLayerGroup;
+            const hazardCircle = L.circle(hz.coords, {
+                pane: 'disasterPane', radius: hz.radius, color: hz.color, fillColor: hz.color, fillOpacity: 0.35, weight: 2, interactive: true
+            }).addTo(targetGroup);
+            
+            hazardCircle.bindTooltip(`<b>${hz.name}</b>`, { className: 'custom-tooltip' });
+            
+            hazardCircle.on('click', function() {
+                const chatPanel = document.getElementById('floatingChatPanel');
+                if (chatPanel.style.display === 'none' || chatPanel.style.display === '') toggleChatWindow();
+                
+                const replyHtml = `
+                    <div class="bg-slate-900 border-l-4 p-2.5 rounded shadow text-xs font-sans mt-1" style="border-color: ${hz.color}">
+                        <b class="block font-mono uppercase mb-0.5 text-sm" style="color: ${hz.color}"><i class="fa-solid ${hz.icon}"></i> Parameter Geoteknik: ${hz.name}</b>
+                        <p class="text-slate-300 leading-relaxed text-justify mt-1.5">${hz.desc}</p>
+                        <div class="mt-2 bg-slate-950 p-1.5 rounded border border-slate-800 text-[10px] font-mono text-emerald-400 font-bold">
+                            <i class="fa-solid fa-book text-slate-400 mr-1"></i> Sumber: ${hz.sumber}
+                        </div>
+                        ${generateResourceLinks(hz.name)}
+                    </div>
+                `;
+                appendBotReply(replyHtml, `Menampilkan telaah kerentanan tanah untuk zona ${hz.name}.`);
+                map.flyTo(hz.coords, 9, { duration: 1.5 });
+            });
+        });
+
+        function selectDisaster(id) {
+            const item = disasterMarkersMap[id]; if(!item) return;
+            const d = item.data;
+            if(document.getElementById('mapWeatherFlipper').classList.contains('flipped')) toggleMapWeatherFlip('map');
+            
+            if(d.type === 'karhutla' && !map.hasLayer(karhutlaLayerGroup)) toggleGisLayer('karhutla');
+            if(d.type === 'gempa' && !map.hasLayer(gempaLayerGroup)) toggleGisLayer('gempa');
+            if(d.type === 'kekeringan' && !map.hasLayer(kekeringanLayerGroup)) toggleGisLayer('kekeringan');
+            
+            map.flyTo(d.coords, 8, { animate: true, duration: 1.2 }); setTimeout(() => { item.marker.openPopup(); }, 1200);
+            const locBadge = document.getElementById('focused-location'); if(locBadge) locBadge.innerText = `${d.jenis.toUpperCase()} - ${d.wilayah.toUpperCase()}`;
+            
+            document.querySelectorAll('.disaster-feed-card').forEach(c => { c.classList.remove('border-orange-500', 'bg-slate-900', 'glow-border'); c.classList.add('bg-slate-950', 'border-slate-800'); });
+            const activeCard = document.getElementById(`feed-card-${d.id}`);
+            if(activeCard) { activeCard.classList.remove('bg-slate-950', 'border-slate-800'); activeCard.classList.add('bg-slate-900', 'border-orange-500', 'glow-border'); }
+            
+            const replyHtml = `
+                <div class="bg-slate-900 border-l-4 p-2.5 rounded shadow text-xs font-sans mt-1" style="border-color: ${d.color}">
+                    <b class="text-white block font-mono uppercase mb-0.5 text-sm" style="color: ${d.color}">📍 ${d.jenis}: ${d.wilayah}</b>
+                    <p class="text-slate-300 leading-relaxed">${d.area} — Dampak: <b>${d.luas || d.dampak}</b></p>
+                    <div class="flex flex-col gap-1 mt-1.5 border-t border-slate-800 pt-1.5">
+                        <span class="text-[10px] text-emerald-400 font-bold uppercase">Status: ${d.status}</span>
+                        <span class="text-[9px] text-slate-400 font-bold font-mono"><i class="fa-solid fa-book mr-1"></i> Data: ${d.sumber}</span>
+                    </div>
+                    ${generateResourceLinks(d.jenis + " " + d.wilayah)}
+                </div>
+            `;
+            appendBotReply(replyHtml, `Memilih fokus bencana ${d.jenis} di wilayah ${d.wilayah}.`);
+        }
+
+        function renderFeedsAndTables() {
+            const feedBox = document.getElementById('bnpbFeedContainer'); const tableBody = document.getElementById('rawTableBody');
+            feedBox.innerHTML = ''; tableBody.innerHTML = '';
+            bnpbDisasterData.forEach(d => {
+                feedBox.innerHTML += `<div id="feed-card-${d.id}" onclick="selectDisaster(${d.id})" class="disaster-feed-card p-2.5 bg-slate-950 border border-slate-800 hover:border-orange-500 rounded-xl cursor-pointer transition-all text-xs font-mono shadow-sm">
+                    <div class="flex justify-between items-center font-bold mb-1" style="color: ${d.color}"><span class="flex items-center gap-1.5"><i class="fa-solid ${d.icon}"></i> ${d.jenis}</span><span class="text-[9px] px-1.5 py-0.2 rounded border bg-slate-900" style="border-color: ${d.color}">${d.status}</span></div>
+                    <p class="text-[11px] text-slate-200 font-bold">${d.wilayah} (${d.area})</p><p class="text-[10px] text-slate-400 mt-0.5">${d.luas ? 'Luas: ' + d.luas : d.dampak}</p>
+                </div>`;
+                tableBody.innerHTML += `<tr onclick="selectDisaster(${d.id}); closeRawDataModal();" class="cursor-pointer hover:bg-slate-900 transition-colors">
+                    <td class="p-2.5 font-bold" style="color: ${d.color}"><i class="fa-solid ${d.icon} mr-1"></i> ${d.jenis}</td>
+                    <td class="p-2.5 text-white">${d.wilayah} (${d.area})</td><td class="p-2.5 text-slate-300">${d.luas || d.dampak}</td><td class="p-2.5 text-emerald-400 font-bold">${d.status}</td>
+                </tr>`;
+            });
+        }
+
+        function toggleLayerBoxCollapse() {
+            const list = document.getElementById('mapLayerButtonsList'); const chevron = document.getElementById('layerBoxChevron');
+            if (list.classList.contains('hidden')) { list.classList.remove('hidden'); chevron.className = 'fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform';
+            } else { list.classList.add('hidden'); chevron.className = 'fa-solid fa-chevron-right text-[10px] text-slate-400 transition-transform'; }
+        }
+
+        function toggleGisLayer(layerKey) {
+            let grp, chk, btn, onBadgeClass;
+            if(layerKey === 'karhutla') { grp = karhutlaLayerGroup; chk = 'chk-karhutla'; btn = 'layerBtn-karhutla'; onBadgeClass = 'bg-red-950 text-red-300 border-red-500/60'; }
+            else if(layerKey === 'gempa') { grp = gempaLayerGroup; chk = 'chk-gempa'; btn = 'layerBtn-gempa'; onBadgeClass = 'bg-orange-950 text-orange-300 border-orange-500/60'; }
+            else if(layerKey === 'kekeringan') { grp = kekeringanLayerGroup; chk = 'chk-kekeringan'; btn = 'layerBtn-kekeringan'; onBadgeClass = 'bg-yellow-950 text-yellow-300 border-yellow-500/60'; }
+            else if(layerKey === 'sesar') { grp = sesarLayerGroup; chk = 'chk-sesar'; btn = 'layerBtn-sesar'; onBadgeClass = 'bg-purple-950 text-purple-300 border-purple-500/60'; }
+            else if(layerKey === 'longsor') { grp = longsorLayerGroup; chk = 'chk-longsor'; btn = 'layerBtn-longsor'; onBadgeClass = 'bg-violet-950 text-violet-300 border-violet-500/60'; }
+            else if(layerKey === 'likuifaksi') { grp = likuifaksiLayerGroup; chk = 'chk-likuifaksi'; btn = 'layerBtn-likuifaksi'; onBadgeClass = 'bg-cyan-950 text-cyan-300 border-cyan-500/60'; }
+
+            const chkElem = document.getElementById(chk); const btnElem = document.getElementById(btn);
+            if(map.hasLayer(grp)) {
+                map.removeLayer(grp);
+                if(chkElem) { chkElem.innerText = 'OFF'; chkElem.className = 'bg-slate-800 border border-slate-700 text-slate-400 px-1.5 py-0.2 rounded text-[9px] font-bold'; }
+                if(btnElem) btnElem.classList.add('opacity-40');
+            } else {
+                map.addLayer(grp);
+                if(chkElem) { chkElem.innerText = 'ON'; chkElem.className = `${onBadgeClass} border px-1.5 py-0.2 rounded text-[9px] font-bold`; }
+                if(btnElem) btnElem.classList.remove('opacity-40');
+            }
+        }
+
+        function switchBaseMapLayer(style) {
+            map.removeLayer(currentMapLayer); currentMapLayer = L.tileLayer(mapTileProviders[style]).addTo(map);
+            document.getElementById(`mapBtn-street`).className = "px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+            document.getElementById(`mapBtn-terrain`).className = "px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+            document.getElementById(`mapBtn-satellite`).className = "px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer";
+            document.getElementById(`mapBtn-${style}`).className = "px-2 py-1 rounded bg-orange-600 text-white font-bold cursor-pointer shadow-inner";
+        }
+
+        function toggleMapFullscreen() {
+            const mapWrapper = document.getElementById('mapFullscreenWrapper'); const icon = document.getElementById('fullscreenIcon');
+            if (!mapWrapper.classList.contains('is-map-fullscreen')) {
+                mapWrapper.classList.add('is-map-fullscreen'); icon.className = "fa-solid fa-compress text-xs"; speakBot("Memasuki tampilan layar penuh peta.");
+            } else {
+                mapWrapper.classList.remove('is-map-fullscreen'); icon.className = "fa-solid fa-expand text-xs"; speakBot("Keluar dari tampilan layar penuh.");
+            }
+            setTimeout(() => { if(map) map.invalidateSize(); }, 300);
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { const mapWrapper = document.getElementById('mapFullscreenWrapper'); if (mapWrapper && mapWrapper.classList.contains('is-map-fullscreen')) toggleMapFullscreen(); }
+        });
+
+        // FUNGSI TOGGLE UI PETA YANG DIPERBAIKI
+        function toggleMapUI() {
+            const globalToggle = document.getElementById('globalMapToggleContainer');
+            const searchBar = document.getElementById('mapSearchBar');
+            const mapUI = document.getElementById('mapSpecificUI');
+            const weatherUI = document.getElementById('weatherSpecificUI');
+            const icon = document.getElementById('toggleMapUIIcon');
+            const leafletControls = document.querySelector('.leaflet-control-container');
+            
+            if (globalToggle.style.opacity === '0') {
+                globalToggle.style.opacity = '1'; globalToggle.style.pointerEvents = 'auto';
+                if(searchBar) { searchBar.style.opacity = '1'; searchBar.style.pointerEvents = 'auto'; }
+                if(mapUI) mapUI.style.opacity = '1';
+                if(weatherUI) weatherUI.style.opacity = '1';
+                if(leafletControls) leafletControls.style.opacity = '1';
+                icon.className = "fa-solid fa-eye-slash text-xs";
+            } else {
+                globalToggle.style.opacity = '0'; globalToggle.style.pointerEvents = 'none';
+                if(searchBar) { searchBar.style.opacity = '0'; searchBar.style.pointerEvents = 'none'; }
+                if(mapUI) mapUI.style.opacity = '0';
+                if(weatherUI) weatherUI.style.opacity = '0';
+                if(leafletControls) { leafletControls.style.transition = 'opacity 0.3s'; leafletControls.style.opacity = '0'; }
+                icon.className = "fa-solid fa-eye text-xs";
+            }
+        }
+
+        function toggleMapWeatherFlip(view) {
+            const flipper = document.getElementById('mapWeatherFlipper'); const btnMap = document.getElementById('btnViewMap'); const btnWeather = document.getElementById('btnViewWeather');
+            if (view === 'weather') {
+                flipper.classList.add('flipped'); btnWeather.className = "px-3 py-1 rounded-md bg-orange-600 text-white cursor-pointer font-bold"; btnMap.className = "px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer"; speakBot("Beralih ke radar cuaca dan klimatologi.");
+            } else {
+                flipper.classList.remove('flipped'); btnMap.className = "px-3 py-1 rounded-md bg-orange-600 text-white cursor-pointer font-bold"; btnWeather.className = "px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer"; setTimeout(() => { if(map) map.invalidateSize(); }, 200); speakBot("Kembali ke antarmuka peta geospatial.");
+            }
+        }
+
+        function searchMapLocation() {
+            const q = document.getElementById('mapSearchInput').value.trim(); if(!q) return;
+            const matchDisaster = bnpbDisasterData.find(d => d.wilayah.toLowerCase().includes(q.toLowerCase()) || d.area.toLowerCase().includes(q.toLowerCase()) || d.jenis.toLowerCase().includes(q.toLowerCase()));
+            const matchFault = activeFaultLines.find(f => f.name.toLowerCase().includes(q.toLowerCase()));
+            
+            if(matchDisaster) { 
+                selectDisaster(matchDisaster.id); 
+            } else if(matchFault) {
+                const poly = L.polyline(matchFault.coords);
+                map.flyToBounds(poly.getBounds(), { padding: [50, 50], duration: 1.5 });
+                const chatPanel = document.getElementById('floatingChatPanel');
+                if (chatPanel.style.display === 'none' || chatPanel.style.display === '') toggleChatWindow();
+                appendBotReply(`
+                    <div class="bg-slate-900 border-l-4 p-2.5 rounded shadow text-xs font-sans mt-1" style="border-color: ${matchFault.color}">
+                        <b class="block font-mono uppercase mb-0.5 text-sm" style="color: ${matchFault.color}"><i class="fa-solid fa-wave-square"></i> Sesar: ${matchFault.name}</b>
+                        <p class="text-slate-300 leading-relaxed text-justify mt-1.5">${matchFault.desc}</p>
+                        <p class="text-[10px] text-emerald-400 font-bold mt-1 font-mono">Sumber: ${matchFault.sumber}</p>
+                        ${generateResourceLinks(matchFault.name)}
+                    </div>
+                `, `Ditemukan jalur sesar ${matchFault.name}.`);
+            } else {
+                const chatPanel = document.getElementById('floatingChatPanel');
+                if (chatPanel.style.display === 'none' || chatPanel.style.display === '') { chatPanel.style.display = 'flex'; document.getElementById('botToggleIcon').className = "fa-solid fa-xmark text-base sm:text-lg text-white"; }
+                document.getElementById('chatInputField').value = "Analisis wilayah bencana " + q; processUserChatMessage();
+            }
+            document.getElementById('mapSearchInput').value = '';
+        }
+
+        function onSliderChange() { document.getElementById('scenarioPresetSelect').value = 'custom'; document.getElementById('activeScenarioLabel').innerText = 'Parametrik Custom'; jalankanSimulasiMitigasi(); }
+        function applyScenarioPreset() {
+            const val = document.getElementById('scenarioPresetSelect').value; const sAnggaran = document.getElementById("slider-anggaran"); const sResponse = document.getElementById("slider-response"); const sShelter = document.getElementById("slider-shelter"); const sReboisasi = document.getElementById("slider-reboisasi"); const lbl = document.getElementById('activeScenarioLabel');
+            if (val === 'siaga') { sAnggaran.value = 8; sResponse.value = 15; sShelter.value = 80; sReboisasi.value = 75; lbl.innerText = "Mitigasi Siaga (Optimal)"; }
+            else if (val === 'standar') { sAnggaran.value = 4; sResponse.value = 30; sShelter.value = 50; sReboisasi.value = 40; lbl.innerText = "Standar Normal"; }
+            else if (val === 'darurat') { sAnggaran.value = 15; sResponse.value = 10; sShelter.value = 95; sReboisasi.value = 85; lbl.innerText = "Tanggap Skala Besar"; }
+            jalankanSimulasiMitigasi();
+        }
+
+        function jalankanSimulasiMitigasi() {
+            const valAnggaran = parseInt(document.getElementById("slider-anggaran").value); const valResponse = parseInt(document.getElementById("slider-response").value); const valShelter = parseInt(document.getElementById("slider-shelter").value); const valReboisasi = parseInt(document.getElementById("slider-reboisasi").value);
+            document.getElementById("lbl-anggaran").innerText = `Rp ${valAnggaran}.0 Triliun`; document.getElementById("lbl-response").innerText = `${valResponse} Menit`; document.getElementById("lbl-shelter").innerText = `${valShelter}% (Siap)`; document.getElementById("lbl-reboisasi").innerText = `${valReboisasi}% (Aktif)`;
+
+            let reduksiKorban = (valShelter * 0.4) + ((60 - valResponse) * 0.8) + (valAnggaran * 1.5); reduksiKorban = Math.max(15, Math.min(96, Math.round(reduksiKorban)));
+            let efisiensiLogistik = (valAnggaran * 3.5) + (valShelter * 0.4); efisiensiLogistik = Math.max(20, Math.min(98, Math.round(efisiensiLogistik)));
+            let kapasitasEvakuasi = (valShelter * 0.7) + ((60 - valResponse) * 0.5); kapasitasEvakuasi = Math.max(20, Math.min(95, Math.round(kapasitasEvakuasi)));
+            let ikbn = ((reduksiKorban * 0.4) + (efisiensiLogistik * 0.3) + (kapasitasEvakuasi * 0.3)) / 100; ikbn = Math.max(0.20, Math.min(0.98, ikbn));
+
+            document.getElementById("bar-reduksi").style.width = reduksiKorban + "%"; document.getElementById("val-reduksi").innerText = `${reduksiKorban > 75 ? 'Optimal' : (reduksiKorban > 45 ? 'Sedang' : 'Rendah')} (${reduksiKorban}%)`;
+            document.getElementById("bar-logistik").style.width = efisiensiLogistik + "%"; document.getElementById("val-logistik").innerText = `${efisiensiLogistik > 75 ? 'Tinggi' : 'Cukup'} (${efisiensiLogistik}%)`;
+            document.getElementById("bar-evakuasi").style.width = kapasitasEvakuasi + "%"; document.getElementById("val-evakuasi").innerText = `${kapasitasEvakuasi > 75 ? 'Siap' : 'Terbatas'} (${kapasitasEvakuasi}%)`;
+
+            const ikbnUI = document.getElementById("ikbn-score"); const ikbnStatus = document.getElementById("ikbn-status"); const topIkbn = document.getElementById("top-ikbn-val");
+            ikbnUI.innerText = ikbn.toFixed(2);
+            if (ikbn >= 0.75) { ikbnUI.className = "font-tech text-2xl md:text-3xl font-black text-emerald-400 glow-text py-0.5 block"; ikbnStatus.innerText = "KONDISI TANGGUH & TERKENDALI"; topIkbn.innerText = `${ikbn.toFixed(2)} (TANGGUH)`; topIkbn.className = "text-xs md:text-sm font-tech font-black text-emerald-400 mt-0.5"; }
+            else if (ikbn >= 0.50) { ikbnUI.className = "font-tech text-2xl md:text-3xl font-black text-amber-400 glow-text py-0.5 block"; ikbnStatus.innerText = "SIAGA WASPADA (MODERAT)"; topIkbn.innerText = `${ikbn.toFixed(2)} (WASPADA)`; topIkbn.className = "text-xs md:text-sm font-tech font-black text-amber-400 mt-0.5"; }
+            else { ikbnUI.className = "font-tech text-2xl md:text-3xl font-black text-red-400 glow-text py-0.5 block"; ikbnStatus.innerText = "STATUS KRITIS / RAWAN"; topIkbn.innerText = `${ikbn.toFixed(2)} (KRITIS)`; topIkbn.className = "text-xs md:text-sm font-tech font-black text-red-400 mt-0.5"; }
+            updateProjectionChart(ikbn);
+        }
+
+        function initCharts() {
+            const ctxProj = document.getElementById('projectionChart').getContext('2d');
+            projectionChartInstance = new Chart(ctxProj, {
+                type: 'line', data: { labels: ['2024', '2025', '2026', '2027', '2028', '2029', '2030'], datasets: [{ label: 'Indeks IKBN [0.0 - 1.0]', data: [0.72, 0.78, 0.84, 0.86, 0.88, 0.89, 0.91], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', tension: 0.3, fill: true }, { label: 'Reduksi Risiko (%)', data: [65, 72, 82, 85, 87, 89, 92], borderColor: '#f97316', tension: 0.3, yAxisID: 'y1' }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }, y: { min: 0, max: 1.0, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#10b981', font: { size: 10 } } }, y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { color: '#f97316', font: { size: 10 } } } }, plugins: { legend: { labels: { color: '#f8fafc', font: { size: 11 } } } } }
+            });
+            const ctxDamage = document.getElementById('damageChart').getContext('2d');
+            damageChartInstance = new Chart(ctxDamage, { type: 'doughnut', data: { labels: ['Banjir & Cuaca Ekstrem', 'Karhutla', 'Gempa Bumi', 'Kekeringan', 'Tanah Longsor'], datasets: [{ data: [42, 28, 14, 10, 6], backgroundColor: ['#06b6d4', '#ef4444', '#f97316', '#eab308', '#8b5cf6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f8fafc', font: { size: 10 } } } } } });
+            const ctxInfra = document.getElementById('infrastructureChart').getContext('2d');
+            infrastructureChartInstance = new Chart(ctxInfra, { type: 'bar', data: { labels: ['Rumah Rusak Berat', 'Rumah Rusak Sedang', 'Rumah Rusak Ringan', 'Fasilitas Umum'], datasets: [{ label: 'Jumlah Unit Terdampak', data: [3986, 3884, 17013, 1034], backgroundColor: ['#ef4444', '#f97316', '#eab308', '#38bdf8'] }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 9 } } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } } }, plugins: { legend: { display: false } } } });
+        }
+
+        function updateProjectionChart(ikbn) {
+            if(!projectionChartInstance) return;
+            const years = 7; const iksTrend = []; const redTrend = [];
+            for(let i=0; i<years; i++) { let factor = i / (years - 1); iksTrend.push(parseFloat((ikbn + (factor * 0.08) - 0.03).toFixed(2))); redTrend.push(Math.round(ikbn * 100 + (factor * 10))); }
+            projectionChartInstance.data.datasets[0].data = iksTrend; projectionChartInstance.data.datasets[1].data = redTrend; projectionChartInstance.update();
+        }
+
+        function switchChartTab(tab) {
+            document.getElementById('chartContainer-projection').classList.add('hidden'); document.getElementById('chartContainer-damage').classList.add('hidden'); document.getElementById('chartContainer-infrastructure').classList.add('hidden');
+            document.getElementById('tabBtn-projection').className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer"; document.getElementById('tabBtn-damage').className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer"; document.getElementById('tabBtn-infrastructure').className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer";
+            document.getElementById(`chartContainer-${tab}`).classList.remove('hidden'); document.getElementById(`tabBtn-${tab}`).className = "px-2.5 py-1 rounded bg-orange-700 text-white font-bold transition-all cursor-pointer";
+        }
+
+        function triggerSimulasiSpasial() {
+            jalankanSimulasiMitigasi(); dynamicMapLayers.clearLayers();
+            if(document.getElementById('mapWeatherFlipper').classList.contains('flipped')) toggleMapWeatherFlip('map');
+            bnpbDisasterData.forEach(d => { L.circle(d.coords, { pane: 'disasterPane', radius: 90000, color: '#f97316', fillColor: '#f97316', fillOpacity: 0.35, className: 'pulse-epicenter' }).addTo(dynamicMapLayers); });
+            map.flyTo([-2.5, 118.0], 5, {animate: true, duration: 1.5});
+            appendBotReply(`<div class="bg-slate-900 border-l-4 border-orange-500 p-3 rounded shadow-md text-xs font-sans mt-2"><h4 class="font-bold text-orange-400 mb-1.5 uppercase flex items-center gap-1.5"><i class="fa-solid fa-satellite-dish"></i> Hasil Render Simulasi Spasial</h4><p class="text-slate-300 leading-relaxed">Peta radius sebaran dampak dan zona bahaya aktif telah dirender ke kanvas WebGIS.</p><p class="text-emerald-400 font-bold mt-2 font-mono text-[11px] bg-slate-950 p-2 rounded border border-slate-800">Status kesiapsiagaan seluruh pos komando daerah telah disinkronkan ke sistem PUSDALOPS.</p></div>`, "Simulasi spasial multirisiko bencana berhasil dirender pada peta.");
+        }
+
+        function openMitigasiModal() { document.getElementById('mitigasiModal').classList.remove('hidden'); } function closeMitigasiModal() { document.getElementById('mitigasiModal').classList.add('hidden'); }
+        function openPolicyBriefModal() { document.getElementById('policyBriefModal').classList.remove('hidden'); } function closePolicyBriefModal() { document.getElementById('policyBriefModal').classList.add('hidden'); }
+        function openRawDataModal() { document.getElementById('rawDataModal').classList.remove('hidden'); } function closeRawDataModal() { document.getElementById('rawDataModal').classList.add('hidden'); }
+        
+        function openCreatorModal() { 
+            const modal = document.getElementById('creatorModal'); modal.classList.remove('hidden'); 
+            const animatedElements = modal.querySelectorAll('.anim-slide-up, .anim-glow-avatar');
+            animatedElements.forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = null; });
+        } 
+        function closeCreatorModal() { document.getElementById('creatorModal').classList.add('hidden'); }
+        function openVoiceSettingsModal() { document.getElementById('voiceSettingsModal').classList.remove('hidden'); } function closeVoiceSettingsModal() { document.getElementById('voiceSettingsModal').classList.add('hidden'); }
+
+        function toggleThemeInterface() {
+            const body = document.getElementById('appBody'); const mainTitle = document.getElementById('mainAppTitle');
+            if (currentTheme === 'dark') {
+                body.classList.remove('theme-dark'); body.classList.add('theme-light'); mainTitle.className = "font-tech text-lg md:text-xl lg:text-2xl font-black tracking-wider text-slate-900 bg-none leading-tight uppercase mt-1"; document.getElementById('themeIcon').className = "fa-solid fa-sun text-amber-500"; document.getElementById('themeText').innerText = "LIGHT"; currentTheme = 'light';
+            } else {
+                body.classList.remove('theme-light'); body.classList.add('theme-dark'); mainTitle.className = "font-tech text-lg md:text-xl lg:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-slate-100 to-orange-400 leading-tight uppercase mt-1"; document.getElementById('themeIcon').className = "fa-solid fa-moon text-white"; document.getElementById('themeText').innerText = "DARK"; currentTheme = 'dark';
+            }
+        }
+
+        let isAudioMuted = false;
+        function toggleMuteAudio() { isAudioMuted = !isAudioMuted; document.getElementById('chatMuteIcon').className = isAudioMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high'; if(isAudioMuted && synth) synth.cancel(); }
+        const synth = window.speechSynthesis; let botVoice = null; let availableVoices = [];
+
+        function loadVoices() {
+            if(!synth) return; availableVoices = synth.getVoices(); if(availableVoices.length === 0) return;
+            const voiceSelect = document.getElementById('voiceSelect');
+            if(voiceSelect) { voiceSelect.innerHTML = ''; availableVoices.forEach((v, i) => { const option = document.createElement('option'); option.value = i; option.textContent = `${v.name} (${v.lang})`; voiceSelect.appendChild(option); }); }
+            botVoice = availableVoices.find(v => (v.name.includes('Indonesian') || v.name.includes('ID') || v.name.includes('Female'))) || availableVoices[0];
+            if(voiceSelect && botVoice) voiceSelect.value = availableVoices.indexOf(botVoice);
+        }
+        if (synth && synth.onvoiceschanged !== undefined) { synth.onvoiceschanged = loadVoices; }
+
+        function changeBotVoice() { const voiceSelect = document.getElementById('voiceSelect'); botVoice = availableVoices[voiceSelect.value]; isAudioMuted = false; document.getElementById('chatMuteIcon').className = 'fa-solid fa-volume-high'; speakBot("Tema suara sistem berhasil disesuaikan."); closeVoiceSettingsModal(); }
+        function speakBot(text) {
+            if (!synth || isAudioMuted) return; synth.cancel(); 
+            const cleanText = text.replace(/\*/g, '').replace(/_/g, '').replace(/<[^>]*>?/gm, ''); const utterance = new SpeechSynthesisUtterance(cleanText); if (botVoice) utterance.voice = botVoice; utterance.rate = 1.0; utterance.pitch = 1.0;
+            const robotIcon = document.getElementById('botToggleIcon'); utterance.onstart = () => { if(robotIcon) robotIcon.classList.add('audio-speaking', 'animate-pulse'); }; utterance.onend = () => { if(robotIcon) robotIcon.classList.remove('audio-speaking', 'animate-pulse'); }; synth.speak(utterance);
+        }
+
+        function toggleChatWindow() {
+            const panel = document.getElementById('floatingChatPanel'); const icon = document.getElementById('botToggleIcon');
+            if (panel.style.display === 'flex' || panel.style.display === '') { panel.style.display = 'none'; icon.className = "fa-solid fa-robot text-base sm:text-lg text-white"; } else { panel.style.display = 'flex'; icon.className = "fa-solid fa-xmark text-base sm:text-lg text-white"; speakBot("JARVIS AI BNPB siap membantu analisis kebencanaan Anda."); }
+        }
+
+        function toggleFloatingButtons() {
+            const grp = document.getElementById('floatingButtonsGroup'); const icon = document.getElementById('toggleFloatingIcon');
+            if (grp.classList.contains('translate-x-[150%]')) { grp.classList.remove('translate-x-[150%]', 'opacity-0', 'pointer-events-none'); grp.classList.add('translate-x-0', 'opacity-100'); icon.className = 'fa-solid fa-angles-right text-xs';
+            } else { grp.classList.remove('translate-x-0', 'opacity-100'); grp.classList.add('translate-x-[150%]', 'opacity-0', 'pointer-events-none'); icon.className = 'fa-solid fa-angles-left text-xs'; }
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; let recognition; let isDictating = false;
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition(); recognition.continuous = false; recognition.interimResults = false; recognition.lang = 'id-ID';
+            recognition.onstart = function() { isDictating = true; document.querySelector('#micBtn i').className = 'fa-solid fa-microphone-lines animate-pulse text-rose-400'; document.getElementById('chatInputField').placeholder = "Mendengarkan instruksi..."; };
+            recognition.onresult = function(event) { document.getElementById('chatInputField').value = event.results[0][0].transcript; processUserChatMessage(); };
+            recognition.onerror = function() { stopDictationUI(); }; recognition.onend = function() { isDictating = false; stopDictationUI(); };
+        }
+        function stopDictationUI() { document.querySelector('#micBtn i').className = 'fa-solid fa-microphone text-orange-400'; document.getElementById('chatInputField').placeholder = "Tanya analisis sesar, SOP, data bencana..."; }
+        function toggleDictation() { if (!SpeechRecognition) { alert("Browser Anda tidak mendukung Web Speech Recognition."); return; } if (isDictating) recognition.stop(); else recognition.start(); }
+
+        const appsList = [
+            {u:"https://adikds.github.io/jarvis-ai/",i:"fa-robot",n:"JARVIS AI"}, {u:"https://adikds.github.io/edu-market-pro/",i:"fa-graduation-cap",n:"EduMarket Pro"},
+            {u:"https://adikds.github.io/iptv-terminal/",i:"fa-tv",n:"IPTV Terminal"}, {u:"https://adikds.github.io/TV-streaming-live/",i:"fa-signal",n:"TV Streaming Live"},
+            {u:"https://adikds.github.io/Al-Quran-Karim/",i:"fa-book-quran",n:"Al-Quran Karim"}, {u:"https://adikds.github.io/-MEGA-ATLAS-FKG/",i:"fa-tooth",n:"Mega Atlas FKG"},
+            {u:"https://adikds.github.io/SISTEM-MONITORING-SEISMIK-PERINGATAN-TSUNAMI/",i:"fa-wave-square",n:"Tsunami Alert"}, {u:"https://adikds.github.io/MONITORING-PREDIKSI-STATUS-EI-NI-O-LA-NI-A/",i:"fa-temperature-half",n:"El Nino La Nina"},
+            {u:"https://adikds.github.io/MONITORING-PREDIKSI-ANGIN-MUSON-INDONESIA/",i:"fa-wind",n:"Angin Muson"}, {u:"https://adikds.github.io/INTEGRATED-DAM-ANALYTICS-ASSESSMENT-SYSTEM/",i:"fa-water",n:"Dam Analytics"},
+            {u:"https://adikds.github.io/WAY-APU-DAM/",i:"fa-building-shield",n:"Way Apu Dam"}, {u:"https://adikds.github.io/EVENT-DRIVEN-ARCHITECTURE-FOR-AI-AGENTS/",i:"fa-sitemap",n:"EDA AI Agents"},
+            {u:"https://adikds.github.io/GeoStructPro-15-Essential-Geotechnical-Formulas/",i:"fa-mountain",n:"GeoStructPro 15"}, {u:"https://adikds.github.io/GEOSTRUCT-PRO-20-FORMULA-GEOTECHNICAL/",i:"fa-layer-group",n:"GeoStruct Pro 20"},
+            {u:"https://adikds.github.io/UNIFIED-SOIL-CLASSIFICATION-SYSTEM/",i:"fa-cubes",n:"USCS Soil"}, {u:"https://adikds.github.io/AERORADAR-PRO/",i:"fa-plane",n:"AeroRadar Pro"},
+            {u:"https://adikds.github.io/HYDRACANAL-PRO-GEOMETRIC-DESIGN/",i:"fa-water-ladder",n:"HydraCanal Pro"}, {u:"https://adikds.github.io/financial-planner/",i:"fa-chart-line",n:"Financial Planner"},
+            {u:"https://adikds.github.io/business-suite/",i:"fa-chart-bar",n:"Business Suite"}, {u:"https://adikds.github.io/stock-manager/",i:"fa-boxes-stacked",n:"Stock Manager"},
+            {u:"https://adikds.github.io/Aplikasi_Point_of_Sale_-POS-_atau_sistem_kasir/",i:"fa-cash-register",n:"POS Terminal Pro"}, {u:"https://adikds.github.io/KEUANGANKU/",i:"fa-cash-register",n:"Keuanganku"},
+            {u:"https://adikds.github.io/DARUSSYIFA-MEDIKA/",i:"fa-hospital",n:"DARUSSYIFA"}, {u:"https://adikds.github.io/SKIN_SYIFA_AI/",i:"fa-magnifying-glass-chart",n:"SKIN SYIFA"},
+            {u:"https://adikds.github.io/NEURO-PSYCH_AI/",i:"fa-brain",n:"NEURO-PSYCH"}, {u:"https://adikds.github.io/SMILE-SYIFA-AI/",i:"fa-face-smile",n:"SMILE SYIFA"},
+            {u:"https://adikds.github.io/DOKTER-AI/",i:"fa-user-doctor",n:"DOKTER AI"}, {u:"https://www.f15library.com/", i: "fa-book-open-reader",n: "F15 Library"},
+            {u:"https://adikds.github.io/ATLAS-GEOTEKNIK/", i: "fa-earth-americas",n: "Geotechnical"}, {u:"https://adikds.github.io/STATISTICS_for_ENGINEERS-/", i: "fa-chart-pie",n: "Stats Engineers"},
+            {u:"https://famelack.com/radio/id", i: "fa-radio", n: "Radio Online"}, {u:"https://famelack.com/tv/id", i: "fa-tv",n: "TV Famelack"},
+            {u:"https://adikds.github.io/Mega-Atlas-Kedokteran-Neurologi-Bedah-Syaraf/", i: "fa-brain",n: "Neurology"}, {u:"https://adikds.github.io/Adi_Newbie/", i: "fa-user-astronaut",n: "Adi Newbie" },
+            {u:"https://adikds.github.io/-Doa-Digital-Pro/", i: "fa-hands-praying", n: "Doa Digital Pro"}, {u:"https://adikds.github.io/AASHTO-SOIL-CLASSIFIER/", i: "fa-road", n: "AASHTO Soil"},
+            {u:"https://adikds.github.io/APEX-Foundations-v3.1-Geotechnical-AI-/", i: "fa-foundation", n: "APN FOUNDATIONS"}, {u:"https://adikds.github.io/ANALISIS-PONDASI-TELAPAK-/", i: "fa-foundation", n: "Analisis Pondasi"}
+        ];
+
+        function triggerChatShortcut(action) {
+            const chatBox = document.getElementById('chatContainer'); let userText = "";
+            if (action === 'rekap') userText = "Rekapitulasi Dampak Bencana Nasional Terkini";
+            else if (action === 'sesar_info') userText = "Tampilkan ringkasan zona sesar aktif utama di Indonesia.";
+            else if (action === 'karhutla') userText = "Bagaimana status sebaran titik api Karhutla?";
+            else if (action === 'mitigasi') userText = "Jelaskan Standar Prosedur Mitigasi Bencana BNPB.";
+            else if (action === 'my_aplikasi') userText = "Tampilkan direktori seluruh aplikasi buatan saya.";
+            else if (action === 'creator') userText = "Siapa pembuat sistem aplikasi ini?";
+            chatBox.innerHTML += `<div class="flex justify-end mt-2"><div class="bg-orange-700 text-white p-2.5 rounded-l-xl rounded-br-xl text-xs font-bold">${userText}</div></div>`; chatBox.scrollTop = chatBox.scrollHeight;
+
+            setTimeout(() => {
+                let reply = ""; let ttsOutput = "";
+                if(action === 'rekap') {
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-rose-500 p-2.5 rounded text-xs font-mono">
+                            <h4 class="font-bold text-rose-400 mb-1">Rekapitulasi Nasional (1 Jan - 19 Ags)</h4>
+                            <p>Korban Jiwa: <b>309 Meninggal, 13 Hilang, 542 Luka</b><br>Pengungsi: <b>3.703.811 Jiwa</b><br>Kerusakan Rumah: <b>24.883 Unit</b> | Fasum: <b>1.034 Unit</b></p>
+                            ${generateResourceLinks("Rekapitulasi Bencana BNPB Indonesia")}
+                        </div>`; 
+                    ttsOutput = "Menampilkan data rekapitulasi dampak bencana nasional terkini.";
+                } else if(action === 'sesar_info') {
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-purple-500 p-2.5 rounded text-xs font-mono">
+                            <h4 class="font-bold text-purple-400 mb-1">Katalog Patahan / Sesar Aktif Indonesia</h4>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-300">
+                                <li><b>Sumatra:</b> Sesar Semangko (1900 km).</li>
+                                <li><b>Jawa:</b> Sesar Lembang, Cimandiri, Baribis, Opak (DIY), Kendeng (Jatim), Pasuruan.</li>
+                                <li><b>Bali, NTB & NTT:</b> Flores Back-Arc Thrust (Lombok/Sumbawa), Timor Trough / Sawu Thrust.</li>
+                                <li><b>Sulawesi & Maluku:</b> Sesar Palu-Koro, Sesar Matano, Sesar Naik Seram, Sesar Buru.</li>
+                                <li><b>Papua:</b> Sesar Tarera-Aiduna, Sesar Yapen.</li>
+                            </ul>
+                            ${generateResourceLinks("Peta Sumber dan Bahaya Gempa Indonesia PusGeN")}
+                        </div>`;
+                    ttsOutput = "Menampilkan ringkasan katalog sesar aktif utama di wilayah Indonesia.";
+                } else if(action === 'karhutla') {
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-red-500 p-2.5 rounded text-xs font-mono">
+                            <h4 class="font-bold text-red-400 mb-1">Monitoring Karhutla Prioritas</h4>
+                            <p>Total luas terbakar mencapai <b>27.642 Ha</b> di Riau (16.231 Ha), Kalsel (5.507 Ha), Kalteng (3.896 Ha), dan Sumsel (1.926 Ha). Operasi TMC dan pemadaman darat terus digencarkan.</p>
+                            ${generateResourceLinks("SiPongi Karhutla KLHK BNPB")}
+                        </div>`; 
+                    ttsOutput = "Status karhutla di Sumatra dan Kalimantan saat ini dalam penanganan operasi darat dan udara.";
+                } else if(action === 'mitigasi') {
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-emerald-500 p-2.5 rounded text-xs font-mono">
+                            <h4 class="font-bold text-emerald-400 mb-1">SOP & Mitigasi Kesiapsiagaan</h4>
+                            <p>1. <b>Gempa:</b> Drop, Cover, Hold On. Jauhi kaca.<br>2. <b>Karhutla:</b> Gunakan masker N95, basahi ventilasi.<br>3. <b>Banjir:</b> Putus sekering MCB listrik, siapkan Tas Siaga 72 Jam.</p>
+                            ${generateResourceLinks("Buku Saku Tanggap Tangkas Tangguh Menghadapi Bencana BNPB")}
+                        </div>`; 
+                    ttsOutput = "Berikut adalah poin-poin standar prosedur operasional keselamatan bencana.";
+                } else if(action === 'my_aplikasi') {
+                    let appLinksHtml = appsList.map(app => `<a href="${app.u}" target="_blank" class="flex items-center gap-2 bg-slate-950 hover:bg-orange-900 text-slate-300 hover:text-white p-2 rounded border border-slate-800 hover:border-orange-500/80 transition-all text-[10px] font-bold"><i class="fa-solid ${app.i} w-4 text-center text-orange-400"></i> <span>${app.n}</span></a>`).join('');
+                    reply = `<div class="bg-slate-900 border-l-4 border-orange-500 p-2.5 rounded text-xs font-mono"><h4 class="font-bold text-orange-400 mb-2 uppercase flex items-center gap-1.5"><i class="fa-solid fa-layer-group"></i> My Applications Directory</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[200px] overflow-y-auto custom-scrollbar pr-1">${appLinksHtml}</div></div>`; ttsOutput = "Menampilkan direktori seluruh aplikasi dan dasbor buatan Anda.";
+                } else if(action === 'creator') {
+                    reply = `<div class="bg-slate-900 border border-orange-500 rounded-xl p-3 text-xs font-mono text-center space-y-2"><p class="text-orange-400 font-bold uppercase font-tech text-xs"><i class="fa-solid fa-user-astronaut"></i> DEVELOPER IDENTIFICATION</p><p class="text-white font-bold text-sm">MOHAMAD HARTADI</p><p class="text-[10px] text-slate-400 mb-2">Civil Engineer & AI System Developer</p><div class="flex justify-center items-center gap-3 my-2"><a href="https://www.facebook.com/m.hartadi" target="_blank" class="w-7 h-7 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-blue-400 hover:border-blue-400 transition-colors" title="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a><a href="https://newbieonline7.blogspot.com/" target="_blank" class="w-7 h-7 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-colors" title="Blog"><i class="fa-brands fa-blogger-b text-xs"></i></a><a href="https://wa.me/6282231036047" target="_blank" class="w-7 h-7 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-green-400 hover:border-green-400 transition-colors" title="WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></a></div><div class="bg-slate-950 px-2.5 py-1 rounded text-[10px] text-slate-300 border border-slate-800 inline-block"><i class="fa-solid fa-phone text-green-400 mr-1"></i> <a href="https://wa.me/6282231036047" target="_blank" class="hover:text-green-400">0822-3103-6047</a></div></div>`; ttsOutput = "Aplikasi ini dikembangkan oleh Mohamad Hartadi, Civil Engineer dan AI System Developer.";
+                }
+                appendBotReply(reply, ttsOutput);
+            }, 500);
+        }
+
+        async function processUserChatMessage() {
+            const input = document.getElementById('chatInputField'); const msg = input.value.trim(); if(!msg) return;
+            const chatBox = document.getElementById('chatContainer'); chatBox.innerHTML += `<div class="flex justify-end mt-2"><div class="bg-orange-700 text-white p-2.5 rounded-l-xl rounded-br-xl text-xs font-bold">${msg}</div></div>`; input.value = ""; chatBox.scrollTop = chatBox.scrollHeight;
+            const msgLower = msg.toLowerCase();
+            if(msgLower.includes('rekap') || msgLower.includes('korban') || msgLower.includes('nasional')) { triggerChatShortcut('rekap'); return; }
+            else if(msgLower.includes('katalog') || msgLower.includes('daftar sesar') || msgLower.includes('patahan')) { triggerChatShortcut('sesar_info'); return; }
+            else if(msgLower.includes('api') || msgLower.includes('karhutla') || msgLower.includes('asap')) { triggerChatShortcut('karhutla'); return; }
+            else if(msgLower.includes('mitigasi') || msgLower.includes('sop') || msgLower.includes('prosedur')) { triggerChatShortcut('mitigasi'); return; }
+            else if(msgLower.includes('aplikasi') || msgLower.includes('portofolio') || msgLower.includes('karya')) { triggerChatShortcut('my_aplikasi'); return; }
+            else if(msgLower.includes('creator') || msgLower.includes('pembuat') || msgLower.includes('hartadi')) { triggerChatShortcut('creator'); return; }
+
+            try {
+                const url = `https://id.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exsentences=3&exintro=1&explaintext=1&generator=search&gsrsearch=${encodeURIComponent(msg)}&gsrlimit=1&origin=*`; const res = await fetch(url); const data = await res.json();
+                let reply = ""; let tts = "";
+                if(data.query && data.query.pages) {
+                    const page = Object.values(data.query.pages)[0]; 
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-orange-500 p-2.5 rounded text-xs font-sans">
+                            <b class="text-orange-400 block mb-1 font-mono">${page.title}</b>
+                            <p class="text-slate-200 leading-relaxed">${page.extract}</p>
+                            ${generateResourceLinks(page.title)}
+                        </div>`; 
+                    tts = `Informasi ensiklopedia mengenai ${page.title} ditemukan.`;
+                } else { 
+                    reply = `
+                        <div class="bg-slate-900 border-l-4 border-slate-600 p-2.5 rounded text-xs font-sans">
+                            <p class="text-slate-400 mb-1">Data spesifik sedang diverifikasi oleh Pusdalops BNPB.</p>
+                            ${generateResourceLinks(msg)}
+                        </div>`; 
+                    tts = "Data sedang diverifikasi oleh pusat pengendali operasi."; 
+                }
+                appendBotReply(reply, tts);
+            } catch(e) { appendBotReply("<p class='text-red-400 text-xs'>Terjadi gangguan jaringan database.</p>", "Gangguan jaringan."); }
+        }
+
+        function appendBotReply(html, ttsText) {
+            const chatBox = document.getElementById('chatContainer');
+            chatBox.innerHTML += `<div class="flex gap-2 mt-2.5"><div class="bg-slate-900 border border-orange-600/50 h-7 w-7 rounded flex items-center justify-center flex-shrink-0 text-orange-400"><i class="fa-solid fa-robot text-xs"></i></div><div class="bg-slate-900 border border-slate-800 p-2.5 rounded-r-xl rounded-bl-xl text-slate-200 text-xs w-full shadow-md leading-relaxed font-sans"><p class="font-bold text-[10px] text-orange-400 mb-1 font-mono">🤖 JARVIS RESPON:</p>${html}</div></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight; if(ttsText) speakBot(ttsText);
+        }
+
+        let idleTime = 0; let ssLock = false; let wisdomInterval = null;
+        const wisdomQuotes = ["Kesiapsiagaan bukan sekadar merespons bencana, melainkan membangun ketangguhan bersama.", "Deteksi dini dan respons cepat menyelamatkan ribuan nyawa umat manusia.", "Harmoni dengan alam dan pemahaman risiko adalah kunci mitigasi berkelanjutan.", "Ketangguhan bangsa tercermin dari kesiapsiagaan setiap warganya."];
+
+        function updateClocks() {
+            const now = new Date(); const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']; const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const timeStr = now.toLocaleTimeString('id-ID'); const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`.toUpperCase();
+            const scTime = document.getElementById('scTime'); if(scTime) scTime.innerText = timeStr; const scDate = document.getElementById('scDate'); if(scDate) scDate.innerText = dateStr;
+            const tdTime = document.getElementById('topDashTime'); if(tdTime) tdTime.innerText = timeStr; const tdDate = document.getElementById('topDashDate'); if(tdDate) tdDate.innerText = dateStr;
+        } setInterval(updateClocks, 1000); updateClocks();
+
+        function resetTimer() { if(ssLock) return; idleTime = 0; const ss = document.getElementById('screensaverScreen'); if(ss.style.display !== 'none') { ss.style.opacity = 0; setTimeout(() => { ss.style.display = 'none'; }, 400); if(wisdomInterval) clearInterval(wisdomInterval); if(synth) synth.cancel(); } }
+        ['mousemove', 'keypress', 'click', 'scroll', 'touchstart'].forEach(e => window.addEventListener(e, resetTimer));
+
+        setInterval(() => { idleTime++; if (idleTime > 60) { const ss = document.getElementById('screensaverScreen'); if (ss.style.display !== 'flex') { ss.style.display = 'flex'; setTimeout(() => ss.style.opacity = 1, 50); if(wisdomInterval) clearInterval(wisdomInterval); cycleWisdomQuote(); wisdomInterval = setInterval(cycleWisdomQuote, 10000); } } }, 1000);
+
+        function deactivateScreensaver() { if(ssLock) return; resetTimer(); }
+        function activateScreensaverManual(e) { if(e) e.stopPropagation(); ssLock = true; setTimeout(() => { ssLock = false; }, 1500); idleTime = 61; const ss = document.getElementById('screensaverScreen'); ss.style.display = 'flex'; setTimeout(() => ss.style.opacity = 1, 50); if(wisdomInterval) clearInterval(wisdomInterval); cycleWisdomQuote(); wisdomInterval = setInterval(cycleWisdomQuote, 10000); }
+
+        function cycleWisdomQuote() {
+            const quoteContainer = document.getElementById('wisdomQuoteContainer'); const quoteText = document.getElementById('wisdomQuoteText'); const randomQuote = wisdomQuotes[Math.floor(Math.random() * wisdomQuotes.length)];
+            quoteContainer.classList.remove('wisdom-active'); void quoteContainer.offsetWidth; 
+            quoteContainer.className = "text-base sm:text-xl font-bold font-sans leading-relaxed tracking-wide min-h-[80px] flex items-center justify-center px-4 py-4 rounded-2xl backdrop-blur-md border-t-2 border-b-2 bg-gradient-to-r from-orange-950/80 to-amber-950/80 border-orange-400 text-orange-100 wisdom-active";
+            quoteText.innerText = `"${randomQuote}"`;
+        }
+
+        let earthScene, earthCamera, earthRenderer, earthMesh, cloudMesh;
+        function initEarth() {
+            const container = document.getElementById('earth-container'); if(!container) return;
+            earthScene = new THREE.Scene(); earthCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100); earthCamera.position.z = 4.2;
+            earthRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); earthRenderer.setSize(450, 450); container.appendChild(earthRenderer.domElement);
+            const tl = new THREE.TextureLoader(); tl.setCrossOrigin('anonymous'); 
+            const earthTex = tl.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'); const cloudTex = tl.load('https://unpkg.com/three-globe/example/img/earth-clouds.png');
+            earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 48), new THREE.MeshPhongMaterial({ map: earthTex, shininess: 15 })); earthScene.add(earthMesh);
+            cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.52, 48, 48), new THREE.MeshPhongMaterial({ map: cloudTex, transparent: true, opacity: 0.8 })); earthScene.add(cloudMesh);
+            earthScene.add(new THREE.AmbientLight(0xffffff, 0.6)); const spotLight = new THREE.SpotLight(0xffffff, 2); spotLight.position.set(5, 3, 5); earthScene.add(spotLight); animateEarth();
+        }
+        
+        function animateEarth() {
+            requestAnimationFrame(animateEarth); if(earthMesh) { earthMesh.rotation.y += 0.002; earthMesh.rotation.x = 0.15; }
+            if(cloudMesh) cloudMesh.rotation.y += 0.0025; if(document.getElementById('screensaverScreen').style.display !== 'none') earthRenderer.render(earthScene, earthCamera);
+        }
+
+        window.onload = () => { initCharts(); renderFeedsAndTables(); jalankanSimulasiMitigasi(); setTimeout(loadVoices, 500); initEarth(); };
+    </script>
 </body>
 </html>
